@@ -9,6 +9,13 @@ CENT: Decimal = Decimal("0.01")
 
 
 # #### Nó 2: Planejamento financeiro
+def get_transactions(state: FinancialPlanningState) -> Sequence[NFE]:
+    transactions: Optional[Sequence[NFE]] = state.get("transactions")
+    if not transactions:
+        raise ValueError("At least one transaction is required.")
+    return transactions
+
+
 def calculate_financial_totals(
     transactions: Sequence[NFE],
 ) -> Tuple[Decimal, Decimal, Decimal, Optional[datetime]]:
@@ -48,16 +55,12 @@ def perform_financial_planning(
     state: FinancialPlanningState,
 ) -> FinancialPlanningState:
     """Return a deterministic cash-flow update for the graph state."""
-    transactions: Optional[Sequence[NFE]] = state.get("transactions")
-    if not transactions:
-        raise ValueError("At least one transaction is required.")
-
     total_income: Decimal
     total_expenses: Decimal
     final_balance: Decimal
     first_negative_time: Optional[datetime]
     total_income, total_expenses, final_balance, first_negative_time = (
-        calculate_financial_totals(transactions)
+        calculate_financial_totals(get_transactions(state))
     )
     has_balance_risk: bool = first_negative_time is not None
 
@@ -89,4 +92,70 @@ def perform_financial_planning(
         ),
         "resumo_risco": risk_summary,
         "dicas_organizacao_financeira": tips,
+    }
+
+
+# #### Nó 3: Análise do histórico de entradas e saídas
+def aggregate_monthly_cash_flow(
+    transactions: Sequence[NFE],
+) -> Tuple[Dict[str, Decimal], Dict[str, Decimal]]:
+    monthly_income: Dict[str, Decimal] = {}
+    monthly_expenses: Dict[str, Decimal] = {}
+    transaction: NFE
+    for transaction in transactions:
+        month: str = transaction.data_emissao.strftime("%Y-%m")
+        monthly_income.setdefault(month, Decimal("0.00"))
+        monthly_expenses.setdefault(month, Decimal("0.00"))
+        if transaction.tipo_movimentacao == "entrada":
+            monthly_income[month] += transaction.valor_total_nota
+        else:
+            monthly_expenses[month] += transaction.valor_total_nota
+    return monthly_income, monthly_expenses
+
+
+def analyze_income_expense_history(
+    state: FinancialPlanningState,
+) -> FinancialPlanningState:
+    transactions: Sequence[NFE] = get_transactions(state)
+    monthly_income, monthly_expenses = aggregate_monthly_cash_flow(transactions)
+    ordered_months: List[str] = sorted(monthly_expenses)
+    peak_month: str = max(ordered_months, key=lambda month: monthly_expenses[month])
+    lowest_month: str = min(ordered_months, key=lambda month: monthly_expenses[month])
+    months_with_deficit: List[str] = [
+        month
+        for month in ordered_months
+        if monthly_expenses[month] > monthly_income[month]
+    ]
+    deficit_summary: str
+    if months_with_deficit:
+        deficit_summary = (
+            f"As saídas superaram as entradas em {len(months_with_deficit)} "
+            f"de {len(ordered_months)} meses."
+        )
+    else:
+        deficit_summary = "As entradas cobriram as saídas em todos os meses."
+    history_summary: str = (
+        f"Pico de gastos em {peak_month}; menor gasto em {lowest_month}. "
+        f"{deficit_summary}"
+    )
+
+    return {
+        "historico_entradas_mensais": {
+            month: float(monthly_income[month].quantize(CENT))
+            for month in sorted(monthly_income)
+        },
+        "historico_saidas_mensais": {
+            month: float(monthly_expenses[month].quantize(CENT))
+            for month in ordered_months
+        },
+        "saldo_mensal": {
+            month: float((monthly_income[month] - monthly_expenses[month]).quantize(CENT))
+            for month in ordered_months
+        },
+        "mes_pico_gastos": peak_month,
+        "valor_pico_gastos": float(monthly_expenses[peak_month].quantize(CENT)),
+        "mes_menor_gasto": lowest_month,
+        "valor_menor_gasto": float(monthly_expenses[lowest_month].quantize(CENT)),
+        "meses_saidas_superam_entradas": months_with_deficit,
+        "resumo_historico": history_summary,
     }
