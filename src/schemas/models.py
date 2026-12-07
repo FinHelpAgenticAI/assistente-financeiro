@@ -1,6 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import List, Literal, Optional, Sequence, TypedDict
+from typing import Dict, List, Literal, Optional, Sequence, TypedDict
 
 from pydantic import BaseModel, Field
 
@@ -40,3 +40,12 @@ class FinancialPlanningState(TypedDict, total=False):
     data_primeiro_risco: Optional[str]
     resumo_risco: str
     dicas_organizacao_financeira: List[str]
+    historico_entradas_mensais: Dict[str, float]
+    historico_saidas_mensais: Dict[str, float]
+    saldo_mensal: Dict[str, float]
+    mes_pico_gastos: str
+    valor_pico_gastos: float
+    mes_menor_gasto: str
+    valor_menor_gasto: float
+    meses_saidas_superam_entradas: List[str]
+    resumo_historico: str
