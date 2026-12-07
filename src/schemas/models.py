@@ -1,0 +1,30 @@
+from datetime import datetime
+from decimal import Decimal
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+
+class ItemNFE(BaseModel):
+    codigo: str
+    descricao: str
+    categoria_item: str
+    quantidade: float = Field(gt=0)
+    unidade: str
+    valor_unitario: Decimal = Field(ge=0)
+    valor_total: Decimal = Field(ge=0)
+    marca: str
+    detalhes_produto: str
+
+
+class NFE(BaseModel):
+    nota_id: str
+    tipo_movimentacao: Literal["entrada", "saida"]
+    data_emissao: datetime
+    estabelecimento: dict[str, str]
+    categoria_principal: str
+    forma_pagamento: str
+    itens: list[ItemNFE]
+    valor_desconto: Decimal = Field(ge=0)
+    valor_total_nota: Decimal = Field(ge=0)
+    texto_ocr_simulado: str
