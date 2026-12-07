@@ -1,2 +1,5 @@
 langgraph>=0.2,<2
+langchain-openai>=0.2,<2
 pydantic>=2,<3
+pydantic-settings>=2,<3
+python-dotenv>=1,<2
