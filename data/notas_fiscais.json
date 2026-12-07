@@ -1,0 +1,2510 @@
+[
+  {
+    "nota_id": "NF-2026-0002",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-07-03T11:14",
+    "estabelecimento": {
+      "nome": "Atacarejo Nordeste",
+      "cnpj": "90.000.000/0002-65",
+      "tipo_canal": "atacado"
+    },
+    "categoria_principal": "alimentacao",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "PROD-001",
+        "descricao": "Café Torrado e Moído Tradicional 500g",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 20.88,
+        "valor_total": 20.88,
+        "marca": "Serra Dourada",
+        "detalhes_produto": "Tradicional, torrado e moído, blend de grãos arábica e robusta; embalagem de 500 g. Estimativa de 3.500 a 5.000 grãos por pacote, variável conforme tamanho e torra; sem contagem exata do fabricante."
+      },
+      {
+        "codigo": "PROD-002",
+        "descricao": "Arroz Tipo 1 5kg",
+        "categoria_item": "mercearia",
+        "quantidade": 2,
+        "unidade": "UN",
+        "valor_unitario": 24.17,
+        "valor_total": 48.34,
+        "marca": "Grão Nobre",
+        "detalhes_produto": "Tipo 1, longo e fino, pacote de 5 kg."
+      },
+      {
+        "codigo": "PROD-003",
+        "descricao": "Leite Integral 1L",
+        "categoria_item": "laticinios",
+        "quantidade": 2,
+        "unidade": "UN",
+        "valor_unitario": 5.0,
+        "valor_total": 10.0,
+        "marca": "Fazenda Clara",
+        "detalhes_produto": "Integral UHT, embalagem de 1 litro."
+      },
+      {
+        "codigo": "PROD-004",
+        "descricao": "Azeite Extra Virgem 500ml",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 33.57,
+        "valor_total": 33.57,
+        "marca": "Oliva Real",
+        "detalhes_produto": "Extra virgem, acidez máxima de 0,5%, garrafa de 500 ml."
+      },
+      {
+        "codigo": "PROD-005",
+        "descricao": "Peito de Frango 1kg",
+        "categoria_item": "acougue",
+        "quantidade": 1,
+        "unidade": "KG",
+        "valor_unitario": 17.7,
+        "valor_total": 17.7,
+        "marca": "Frango Bom",
+        "detalhes_produto": "Peito sem osso e sem pele, resfriado, vendido por kg."
+      },
+      {
+        "codigo": "PROD-008",
+        "descricao": "Detergente Líquido 500ml",
+        "categoria_item": "limpeza",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 2.34,
+        "valor_total": 2.34,
+        "marca": "LimpaJá",
+        "detalhes_produto": "Detergente líquido neutro, frasco de 500 ml."
+      }
+    ],
+    "valor_desconto": 8.0,
+    "valor_total_nota": 124.83,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - ATACAREJO NORDESTE - 03/07/2026 11:14 - CAFÉ TORRADO E MOÍDO TRADICIONAL 500G 1x 20,88 = 20,88 | ARROZ TIPO 1 5KG 2x 24,17 = 48,34 | LEITE INTEGRAL 1L 2x 5,00 = 10,00 | AZEITE EXTRA VIRGEM 500ML 1x 33,57 = 33,57 | PEITO DE FRANGO 1KG 1x 17,70 = 17,70 | DETERGENTE LÍQUIDO 500ML 1x 2,34 = 2,34 - DESCONTO 8,00 - TOTAL 124,83"
+  },
+  {
+    "nota_id": "NF-2026-0008",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-07-03T14:06",
+    "estabelecimento": {
+      "nome": "TelaPlay Serviços Digitais",
+      "cnpj": "90.000.000/0009-31",
+      "tipo_canal": "servico"
+    },
+    "categoria_principal": "assinaturas",
+    "forma_pagamento": "debito_automatico",
+    "itens": [
+      {
+        "codigo": "STR-001",
+        "descricao": "Assinatura mensal de streaming",
+        "categoria_item": "assinaturas",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 39.9,
+        "valor_total": 39.9,
+        "marca": "TelaPlay",
+        "detalhes_produto": "Assinatura mensal de streaming."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 39.9,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - TELAPLAY SERVIÇOS DIGITAIS - 03/07/2026 14:06 - ASSINATURA MENSAL DE STREAMING 1x 39,90 = 39,90 - DESCONTO 0,00 - TOTAL 39,90"
+  },
+  {
+    "nota_id": "MOV-2026-0001",
+    "tipo_movimentacao": "entrada",
+    "data_emissao": "2026-07-05T09:00",
+    "estabelecimento": {
+      "nome": "Empregador Fictício LTDA",
+      "cnpj": "90.000.000/0008-50",
+      "tipo_canal": "servico"
+    },
+    "categoria_principal": "salario",
+    "forma_pagamento": "transferencia",
+    "itens": [
+      {
+        "codigo": "REC-001",
+        "descricao": "Salário mensal",
+        "categoria_item": "salario",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 7350.0,
+        "valor_total": 7350.0,
+        "marca": "Empregador Fictício",
+        "detalhes_produto": "Crédito mensal de salário."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 7350.0,
+    "texto_ocr_simulado": "COMPROVANTE DE CREDITO - EMPREGADOR FICTÍCIO LTDA - 05/07/2026 - SALÁRIO MENSAL - TOTAL 7.350,00"
+  },
+  {
+    "nota_id": "NF-2026-0001",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-07-05T19:06",
+    "estabelecimento": {
+      "nome": "Mercado Bom Vizinho",
+      "cnpj": "90.000.000/0001-84",
+      "tipo_canal": "supermercado"
+    },
+    "categoria_principal": "alimentacao",
+    "forma_pagamento": "cartao_debito",
+    "itens": [
+      {
+        "codigo": "PROD-001",
+        "descricao": "Café Torrado e Moído Tradicional 500g",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 21.53,
+        "valor_total": 21.53,
+        "marca": "Serra Dourada",
+        "detalhes_produto": "Tradicional, torrado e moído, blend de grãos arábica e robusta; embalagem de 500 g. Estimativa de 3.500 a 5.000 grãos por pacote, variável conforme tamanho e torra; sem contagem exata do fabricante."
+      },
+      {
+        "codigo": "PROD-002",
+        "descricao": "Arroz Tipo 1 5kg",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 28.11,
+        "valor_total": 28.11,
+        "marca": "Grão Nobre",
+        "detalhes_produto": "Tipo 1, longo e fino, pacote de 5 kg."
+      },
+      {
+        "codigo": "PROD-003",
+        "descricao": "Leite Integral 1L",
+        "categoria_item": "laticinios",
+        "quantidade": 2,
+        "unidade": "UN",
+        "valor_unitario": 5.49,
+        "valor_total": 10.98,
+        "marca": "Fazenda Clara",
+        "detalhes_produto": "Integral UHT, embalagem de 1 litro."
+      },
+      {
+        "codigo": "PROD-005",
+        "descricao": "Peito de Frango 1kg",
+        "categoria_item": "acougue",
+        "quantidade": 1,
+        "unidade": "KG",
+        "valor_unitario": 21.46,
+        "valor_total": 21.46,
+        "marca": "Frango Bom",
+        "detalhes_produto": "Peito sem osso e sem pele, resfriado, vendido por kg."
+      },
+      {
+        "codigo": "PROD-008",
+        "descricao": "Detergente Líquido 500ml",
+        "categoria_item": "limpeza",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 2.83,
+        "valor_total": 2.83,
+        "marca": "LimpaJá",
+        "detalhes_produto": "Detergente líquido neutro, frasco de 500 ml."
+      }
+    ],
+    "valor_desconto": 4.0,
+    "valor_total_nota": 80.91,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - MERCADO BOM VIZINHO - 05/07/2026 19:06 - CAFÉ TORRADO E MOÍDO TRADICIONAL 500G 1x 21,53 = 21,53 | ARROZ TIPO 1 5KG 1x 28,11 = 28,11 | LEITE INTEGRAL 1L 2x 5,49 = 10,98 | PEITO DE FRANGO 1KG 1x 21,46 = 21,46 | DETERGENTE LÍQUIDO 500ML 1x 2,83 = 2,83 - DESCONTO 4,00 - TOTAL 80,91"
+  },
+  {
+    "nota_id": "NF-2026-0003",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-07-07T19:41",
+    "estabelecimento": {
+      "nome": "Posto Avenida",
+      "cnpj": "90.000.000/0003-46",
+      "tipo_canal": "posto"
+    },
+    "categoria_principal": "transporte",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "PROD-006",
+        "descricao": "Gasolina Comum (litro)",
+        "categoria_item": "combustivel",
+        "quantidade": 32,
+        "unidade": "L",
+        "valor_unitario": 6.46,
+        "valor_total": 206.72,
+        "marca": "PetroVale",
+        "detalhes_produto": "Gasolina comum, preço por litro."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 206.72,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - POSTO AVENIDA - 07/07/2026 19:41 - GASOLINA COMUM (LITRO) 32x 6,46 = 206,72 - DESCONTO 0,00 - TOTAL 206,72"
+  },
+  {
+    "nota_id": "NF-2026-0006",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-07-11T12:09",
+    "estabelecimento": {
+      "nome": "Entrega Expressa",
+      "cnpj": "90.000.000/0006-99",
+      "tipo_canal": "delivery"
+    },
+    "categoria_principal": "restaurantes_delivery",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "DEL-001",
+        "descricao": "Pedidos de refeição e taxa de entrega",
+        "categoria_item": "delivery",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 178.0,
+        "valor_total": 178.0,
+        "marca": "Maré Alta Delivery",
+        "detalhes_produto": "Itens de refeição e taxa de entrega."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 178.0,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - ENTREGA EXPRESSA - 11/07/2026 12:09 - PEDIDOS DE REFEIÇÃO E TAXA DE ENTREGA 1x 178,00 = 178,00 - DESCONTO 0,00 - TOTAL 178,00"
+  },
+  {
+    "nota_id": "MOV-2026-0002",
+    "tipo_movimentacao": "entrada",
+    "data_emissao": "2026-07-18T20:02",
+    "estabelecimento": {
+      "nome": "Rendimentos e Freelas",
+      "cnpj": "90.000.000/0008-50",
+      "tipo_canal": "servico"
+    },
+    "categoria_principal": "renda_extra",
+    "forma_pagamento": "transferencia",
+    "itens": [
+      {
+        "codigo": "REC-002",
+        "descricao": "Rendimentos de freela",
+        "categoria_item": "renda_extra",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 1280.0,
+        "valor_total": 1280.0,
+        "marca": "Rendimentos diversos",
+        "detalhes_produto": "Crédito por serviços freelance."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 1280.0,
+    "texto_ocr_simulado": "COMPROVANTE DE CREDITO - RENDIMENTOS E FREELAS - 18/07/2026 - RENDIMENTOS DE FREELA - TOTAL 1.280,00"
+  },
+  {
+    "nota_id": "NF-2026-0004",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-07-19T12:51",
+    "estabelecimento": {
+      "nome": "Cine Estação",
+      "cnpj": "90.000.000/0004-27",
+      "tipo_canal": "cinema"
+    },
+    "categoria_principal": "entretenimento",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "PROD-007",
+        "descricao": "Ingresso Cinema Inteira",
+        "categoria_item": "entretenimento",
+        "quantidade": 2,
+        "unidade": "UN",
+        "valor_unitario": 37.24,
+        "valor_total": 74.48,
+        "marca": "Cine Estação",
+        "detalhes_produto": "Ingresso adulto, sessão 2D, inteira."
+      },
+      {
+        "codigo": "ENT-001",
+        "descricao": "Combo pipoca e refrigerante",
+        "categoria_item": "entretenimento",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 42.9,
+        "valor_total": 42.9,
+        "marca": "Cine Estação",
+        "detalhes_produto": "Combo médio de pipoca e refrigerante."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 117.38,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - CINE ESTAÇÃO - 19/07/2026 12:51 - INGRESSO CINEMA INTEIRA 2x 37,24 = 74,48 | COMBO PIPOCA E REFRIGERANTE 1x 42,90 = 42,90 - DESCONTO 0,00 - TOTAL 117,38"
+  },
+  {
+    "nota_id": "NF-2026-0005",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-07-25T20:10",
+    "estabelecimento": {
+      "nome": "Restaurante Sabor da Praça",
+      "cnpj": "90.000.000/0005-08",
+      "tipo_canal": "restaurante"
+    },
+    "categoria_principal": "restaurantes_delivery",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "RES-001",
+        "descricao": "Almoço executivo e bebidas",
+        "categoria_item": "refeicao",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 72.0,
+        "valor_total": 72.0,
+        "marca": "Sabor da Praça",
+        "detalhes_produto": "Refeição individual com bebida."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 72.0,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - RESTAURANTE SABOR DA PRAÇA - 25/07/2026 20:10 - ALMOÇO EXECUTIVO E BEBIDAS 1x 72,00 = 72,00 - DESCONTO 0,00 - TOTAL 72,00"
+  },
+  {
+    "nota_id": "NF-2026-0009",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-07-28T13:38",
+    "estabelecimento": {
+      "nome": "Rota Brasil Turismo",
+      "cnpj": "90.000.000/0010-75",
+      "tipo_canal": "turismo"
+    },
+    "categoria_principal": "viagem",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "VIA-001",
+        "descricao": "Passeio e transporte turístico",
+        "categoria_item": "turismo",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 540.0,
+        "valor_total": 540.0,
+        "marca": "Rota Brasil",
+        "detalhes_produto": "Passeio e transporte turístico."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 540.0,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - ROTA BRASIL TURISMO - 28/07/2026 13:38 - PASSEIO E TRANSPORTE TURÍSTICO 1x 540,00 = 540,00 - DESCONTO 0,00 - TOTAL 540,00"
+  },
+  {
+    "nota_id": "NF-2026-0007",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-07-31T20:21",
+    "estabelecimento": {
+      "nome": "Farmácia Vida Plena",
+      "cnpj": "90.000.000/0007-70",
+      "tipo_canal": "farmacia"
+    },
+    "categoria_principal": "saude",
+    "forma_pagamento": "cartao_debito",
+    "itens": [
+      {
+        "codigo": "FAR-001",
+        "descricao": "Medicamentos e itens de higiene",
+        "categoria_item": "farmacia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 76.4,
+        "valor_total": 76.4,
+        "marca": "Vida Plena",
+        "detalhes_produto": "Medicamentos e itens de higiene pessoal."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 76.4,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - FARMÁCIA VIDA PLENA - 31/07/2026 20:21 - MEDICAMENTOS E ITENS DE HIGIENE 1x 76,40 = 76,40 - DESCONTO 0,00 - TOTAL 76,40"
+  },
+  {
+    "nota_id": "MOV-2026-0003",
+    "tipo_movimentacao": "entrada",
+    "data_emissao": "2026-08-05T09:00",
+    "estabelecimento": {
+      "nome": "Empregador Fictício LTDA",
+      "cnpj": "90.000.000/0008-50",
+      "tipo_canal": "servico"
+    },
+    "categoria_principal": "salario",
+    "forma_pagamento": "transferencia",
+    "itens": [
+      {
+        "codigo": "REC-001",
+        "descricao": "Salário mensal",
+        "categoria_item": "salario",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 7200.0,
+        "valor_total": 7200.0,
+        "marca": "Empregador Fictício",
+        "detalhes_produto": "Crédito mensal de salário."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 7200.0,
+    "texto_ocr_simulado": "COMPROVANTE DE CREDITO - EMPREGADOR FICTÍCIO LTDA - 05/08/2026 - SALÁRIO MENSAL - TOTAL 7.200,00"
+  },
+  {
+    "nota_id": "NF-2026-0016",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-08-06T15:24",
+    "estabelecimento": {
+      "nome": "Farmácia Vida Plena",
+      "cnpj": "90.000.000/0007-70",
+      "tipo_canal": "farmacia"
+    },
+    "categoria_principal": "saude",
+    "forma_pagamento": "cartao_debito",
+    "itens": [
+      {
+        "codigo": "FAR-001",
+        "descricao": "Medicamentos e itens de higiene",
+        "categoria_item": "farmacia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 76.4,
+        "valor_total": 76.4,
+        "marca": "Vida Plena",
+        "detalhes_produto": "Medicamentos e itens de higiene pessoal."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 76.4,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - FARMÁCIA VIDA PLENA - 06/08/2026 15:24 - MEDICAMENTOS E ITENS DE HIGIENE 1x 76,40 = 76,40 - DESCONTO 0,00 - TOTAL 76,40"
+  },
+  {
+    "nota_id": "NF-2026-0018",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-08-08T18:20",
+    "estabelecimento": {
+      "nome": "Entrega Expressa",
+      "cnpj": "90.000.000/0006-99",
+      "tipo_canal": "delivery"
+    },
+    "categoria_principal": "restaurantes_delivery",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "DEL-002",
+        "descricao": "Pedido de jantar no fim de semana",
+        "categoria_item": "delivery",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 255.0,
+        "valor_total": 255.0,
+        "marca": "Quintal do Sabor",
+        "detalhes_produto": "Pedido de jantar para o fim de semana."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 255.0,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - ENTREGA EXPRESSA - 08/08/2026 18:20 - PEDIDO DE JANTAR NO FIM DE SEMANA 1x 255,00 = 255,00 - DESCONTO 0,00 - TOTAL 255,00"
+  },
+  {
+    "nota_id": "NF-2026-0012",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-08-09T15:40",
+    "estabelecimento": {
+      "nome": "Posto Avenida",
+      "cnpj": "90.000.000/0003-46",
+      "tipo_canal": "posto"
+    },
+    "categoria_principal": "transporte",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "PROD-006",
+        "descricao": "Gasolina Comum (litro)",
+        "categoria_item": "combustivel",
+        "quantidade": 32,
+        "unidade": "L",
+        "valor_unitario": 6.31,
+        "valor_total": 201.92,
+        "marca": "PetroVale",
+        "detalhes_produto": "Gasolina comum, preço por litro."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 201.92,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - POSTO AVENIDA - 09/08/2026 15:40 - GASOLINA COMUM (LITRO) 32x 6,31 = 201,92 - DESCONTO 0,00 - TOTAL 201,92"
+  },
+  {
+    "nota_id": "NF-2026-0010",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-08-10T21:40",
+    "estabelecimento": {
+      "nome": "Mercado Bom Vizinho",
+      "cnpj": "90.000.000/0001-84",
+      "tipo_canal": "supermercado"
+    },
+    "categoria_principal": "alimentacao",
+    "forma_pagamento": "cartao_debito",
+    "itens": [
+      {
+        "codigo": "PROD-001",
+        "descricao": "Café Torrado e Moído Tradicional 500g",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 24.42,
+        "valor_total": 24.42,
+        "marca": "Serra Dourada",
+        "detalhes_produto": "Tradicional, torrado e moído, blend de grãos arábica e robusta; embalagem de 500 g. Estimativa de 3.500 a 5.000 grãos por pacote, variável conforme tamanho e torra; sem contagem exata do fabricante."
+      },
+      {
+        "codigo": "PROD-002",
+        "descricao": "Arroz Tipo 1 5kg",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 28.27,
+        "valor_total": 28.27,
+        "marca": "Grão Nobre",
+        "detalhes_produto": "Tipo 1, longo e fino, pacote de 5 kg."
+      },
+      {
+        "codigo": "PROD-003",
+        "descricao": "Leite Integral 1L",
+        "categoria_item": "laticinios",
+        "quantidade": 2,
+        "unidade": "UN",
+        "valor_unitario": 5.69,
+        "valor_total": 11.38,
+        "marca": "Fazenda Clara",
+        "detalhes_produto": "Integral UHT, embalagem de 1 litro."
+      },
+      {
+        "codigo": "PROD-005",
+        "descricao": "Peito de Frango 1kg",
+        "categoria_item": "acougue",
+        "quantidade": 1,
+        "unidade": "KG",
+        "valor_unitario": 20.71,
+        "valor_total": 20.71,
+        "marca": "Frango Bom",
+        "detalhes_produto": "Peito sem osso e sem pele, resfriado, vendido por kg."
+      },
+      {
+        "codigo": "PROD-008",
+        "descricao": "Detergente Líquido 500ml",
+        "categoria_item": "limpeza",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 3.08,
+        "valor_total": 3.08,
+        "marca": "LimpaJá",
+        "detalhes_produto": "Detergente líquido neutro, frasco de 500 ml."
+      }
+    ],
+    "valor_desconto": 4.0,
+    "valor_total_nota": 83.86,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - MERCADO BOM VIZINHO - 10/08/2026 21:40 - CAFÉ TORRADO E MOÍDO TRADICIONAL 500G 1x 24,42 = 24,42 | ARROZ TIPO 1 5KG 1x 28,27 = 28,27 | LEITE INTEGRAL 1L 2x 5,69 = 11,38 | PEITO DE FRANGO 1KG 1x 20,71 = 20,71 | DETERGENTE LÍQUIDO 500ML 1x 3,08 = 3,08 - DESCONTO 4,00 - TOTAL 83,86"
+  },
+  {
+    "nota_id": "NF-2026-0013",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-08-12T11:42",
+    "estabelecimento": {
+      "nome": "Cine Estação",
+      "cnpj": "90.000.000/0004-27",
+      "tipo_canal": "cinema"
+    },
+    "categoria_principal": "entretenimento",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "PROD-007",
+        "descricao": "Ingresso Cinema Inteira",
+        "categoria_item": "entretenimento",
+        "quantidade": 2,
+        "unidade": "UN",
+        "valor_unitario": 37.46,
+        "valor_total": 74.92,
+        "marca": "Cine Estação",
+        "detalhes_produto": "Ingresso adulto, sessão 2D, inteira."
+      },
+      {
+        "codigo": "ENT-001",
+        "descricao": "Combo pipoca e refrigerante",
+        "categoria_item": "entretenimento",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 42.9,
+        "valor_total": 42.9,
+        "marca": "Cine Estação",
+        "detalhes_produto": "Combo médio de pipoca e refrigerante."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 117.82,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - CINE ESTAÇÃO - 12/08/2026 11:42 - INGRESSO CINEMA INTEIRA 2x 37,46 = 74,92 | COMBO PIPOCA E REFRIGERANTE 1x 42,90 = 42,90 - DESCONTO 0,00 - TOTAL 117,82"
+  },
+  {
+    "nota_id": "MOV-2026-0004",
+    "tipo_movimentacao": "entrada",
+    "data_emissao": "2026-08-18T11:52",
+    "estabelecimento": {
+      "nome": "Rendimentos e Freelas",
+      "cnpj": "90.000.000/0008-50",
+      "tipo_canal": "servico"
+    },
+    "categoria_principal": "renda_extra",
+    "forma_pagamento": "transferencia",
+    "itens": [
+      {
+        "codigo": "REC-002",
+        "descricao": "Rendimentos de freela",
+        "categoria_item": "renda_extra",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 450.0,
+        "valor_total": 450.0,
+        "marca": "Rendimentos diversos",
+        "detalhes_produto": "Crédito por serviços freelance."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 450.0,
+    "texto_ocr_simulado": "COMPROVANTE DE CREDITO - RENDIMENTOS E FREELAS - 18/08/2026 - RENDIMENTOS DE FREELA - TOTAL 450,00"
+  },
+  {
+    "nota_id": "NF-2026-0015",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-08-20T18:10",
+    "estabelecimento": {
+      "nome": "Entrega Expressa",
+      "cnpj": "90.000.000/0006-99",
+      "tipo_canal": "delivery"
+    },
+    "categoria_principal": "restaurantes_delivery",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "DEL-001",
+        "descricao": "Pedidos de refeição e taxa de entrega",
+        "categoria_item": "delivery",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 225.0,
+        "valor_total": 225.0,
+        "marca": "Maré Alta Delivery",
+        "detalhes_produto": "Itens de refeição e taxa de entrega."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 225.0,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - ENTREGA EXPRESSA - 20/08/2026 18:10 - PEDIDOS DE REFEIÇÃO E TAXA DE ENTREGA 1x 225,00 = 225,00 - DESCONTO 0,00 - TOTAL 225,00"
+  },
+  {
+    "nota_id": "NF-2026-0014",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-08-23T18:41",
+    "estabelecimento": {
+      "nome": "Restaurante Sabor da Praça",
+      "cnpj": "90.000.000/0005-08",
+      "tipo_canal": "restaurante"
+    },
+    "categoria_principal": "restaurantes_delivery",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "RES-001",
+        "descricao": "Almoço executivo e bebidas",
+        "categoria_item": "refeicao",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 215.0,
+        "valor_total": 215.0,
+        "marca": "Sabor da Praça",
+        "detalhes_produto": "Refeição individual com bebida."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 215.0,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - RESTAURANTE SABOR DA PRAÇA - 23/08/2026 18:41 - ALMOÇO EXECUTIVO E BEBIDAS 1x 215,00 = 215,00 - DESCONTO 0,00 - TOTAL 215,00"
+  },
+  {
+    "nota_id": "NF-2026-0011",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-08-25T12:05",
+    "estabelecimento": {
+      "nome": "Atacarejo Nordeste",
+      "cnpj": "90.000.000/0002-65",
+      "tipo_canal": "atacado"
+    },
+    "categoria_principal": "alimentacao",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "PROD-001",
+        "descricao": "Café Torrado e Moído Tradicional 500g",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 19.81,
+        "valor_total": 19.81,
+        "marca": "Serra Dourada",
+        "detalhes_produto": "Tradicional, torrado e moído, blend de grãos arábica e robusta; embalagem de 500 g. Estimativa de 3.500 a 5.000 grãos por pacote, variável conforme tamanho e torra; sem contagem exata do fabricante."
+      },
+      {
+        "codigo": "PROD-002",
+        "descricao": "Arroz Tipo 1 5kg",
+        "categoria_item": "mercearia",
+        "quantidade": 2,
+        "unidade": "UN",
+        "valor_unitario": 27.42,
+        "valor_total": 54.84,
+        "marca": "Grão Nobre",
+        "detalhes_produto": "Tipo 1, longo e fino, pacote de 5 kg."
+      },
+      {
+        "codigo": "PROD-003",
+        "descricao": "Leite Integral 1L",
+        "categoria_item": "laticinios",
+        "quantidade": 2,
+        "unidade": "UN",
+        "valor_unitario": 4.65,
+        "valor_total": 9.3,
+        "marca": "Fazenda Clara",
+        "detalhes_produto": "Integral UHT, embalagem de 1 litro."
+      },
+      {
+        "codigo": "PROD-004",
+        "descricao": "Azeite Extra Virgem 500ml",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 30.82,
+        "valor_total": 30.82,
+        "marca": "Oliva Real",
+        "detalhes_produto": "Extra virgem, acidez máxima de 0,5%, garrafa de 500 ml."
+      },
+      {
+        "codigo": "PROD-005",
+        "descricao": "Peito de Frango 1kg",
+        "categoria_item": "acougue",
+        "quantidade": 1,
+        "unidade": "KG",
+        "valor_unitario": 17.81,
+        "valor_total": 17.81,
+        "marca": "Frango Bom",
+        "detalhes_produto": "Peito sem osso e sem pele, resfriado, vendido por kg."
+      },
+      {
+        "codigo": "PROD-008",
+        "descricao": "Detergente Líquido 500ml",
+        "categoria_item": "limpeza",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 2.45,
+        "valor_total": 2.45,
+        "marca": "LimpaJá",
+        "detalhes_produto": "Detergente líquido neutro, frasco de 500 ml."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 135.03,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - ATACAREJO NORDESTE - 25/08/2026 12:05 - CAFÉ TORRADO E MOÍDO TRADICIONAL 500G 1x 19,81 = 19,81 | ARROZ TIPO 1 5KG 2x 27,42 = 54,84 | LEITE INTEGRAL 1L 2x 4,65 = 9,30 | AZEITE EXTRA VIRGEM 500ML 1x 30,82 = 30,82 | PEITO DE FRANGO 1KG 1x 17,81 = 17,81 | DETERGENTE LÍQUIDO 500ML 1x 2,45 = 2,45 - DESCONTO 0,00 - TOTAL 135,03"
+  },
+  {
+    "nota_id": "NF-2026-0017",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-08-30T18:44",
+    "estabelecimento": {
+      "nome": "Serviços Urbanos",
+      "cnpj": "90.000.000/0008-50",
+      "tipo_canal": "servico"
+    },
+    "categoria_principal": "moradia",
+    "forma_pagamento": "debito_automatico",
+    "itens": [
+      {
+        "codigo": "CON-001",
+        "descricao": "Conta de energia e água",
+        "categoria_item": "contas_consumo",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 278.4,
+        "valor_total": 278.4,
+        "marca": "Serviços Urbanos",
+        "detalhes_produto": "Fatura mensal de energia e água."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 278.4,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - SERVIÇOS URBANOS - 30/08/2026 18:44 - CONTA DE ENERGIA E ÁGUA 1x 278,40 = 278,40 - DESCONTO 0,00 - TOTAL 278,40"
+  },
+  {
+    "nota_id": "MOV-2026-0005",
+    "tipo_movimentacao": "entrada",
+    "data_emissao": "2026-09-05T09:00",
+    "estabelecimento": {
+      "nome": "Empregador Fictício LTDA",
+      "cnpj": "90.000.000/0008-50",
+      "tipo_canal": "servico"
+    },
+    "categoria_principal": "salario",
+    "forma_pagamento": "transferencia",
+    "itens": [
+      {
+        "codigo": "REC-001",
+        "descricao": "Salário mensal",
+        "categoria_item": "salario",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 7500.0,
+        "valor_total": 7500.0,
+        "marca": "Empregador Fictício",
+        "detalhes_produto": "Crédito mensal de salário."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 7500.0,
+    "texto_ocr_simulado": "COMPROVANTE DE CREDITO - EMPREGADOR FICTÍCIO LTDA - 05/09/2026 - SALÁRIO MENSAL - TOTAL 7.500,00"
+  },
+  {
+    "nota_id": "NF-2026-0020",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-09-09T10:15",
+    "estabelecimento": {
+      "nome": "Atacarejo Nordeste",
+      "cnpj": "90.000.000/0002-65",
+      "tipo_canal": "atacado"
+    },
+    "categoria_principal": "alimentacao",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "PROD-001",
+        "descricao": "Café Torrado e Moído Tradicional 500g",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 19.93,
+        "valor_total": 19.93,
+        "marca": "Serra Dourada",
+        "detalhes_produto": "Tradicional, torrado e moído, blend de grãos arábica e robusta; embalagem de 500 g. Estimativa de 3.500 a 5.000 grãos por pacote, variável conforme tamanho e torra; sem contagem exata do fabricante."
+      },
+      {
+        "codigo": "PROD-002",
+        "descricao": "Arroz Tipo 1 5kg",
+        "categoria_item": "mercearia",
+        "quantidade": 2,
+        "unidade": "UN",
+        "valor_unitario": 25.5,
+        "valor_total": 51.0,
+        "marca": "Grão Nobre",
+        "detalhes_produto": "Tipo 1, longo e fino, pacote de 5 kg."
+      },
+      {
+        "codigo": "PROD-003",
+        "descricao": "Leite Integral 1L",
+        "categoria_item": "laticinios",
+        "quantidade": 2,
+        "unidade": "UN",
+        "valor_unitario": 4.92,
+        "valor_total": 9.84,
+        "marca": "Fazenda Clara",
+        "detalhes_produto": "Integral UHT, embalagem de 1 litro."
+      },
+      {
+        "codigo": "PROD-004",
+        "descricao": "Azeite Extra Virgem 500ml",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 33.97,
+        "valor_total": 33.97,
+        "marca": "Oliva Real",
+        "detalhes_produto": "Extra virgem, acidez máxima de 0,5%, garrafa de 500 ml."
+      },
+      {
+        "codigo": "PROD-005",
+        "descricao": "Peito de Frango 1kg",
+        "categoria_item": "acougue",
+        "quantidade": 1,
+        "unidade": "KG",
+        "valor_unitario": 19.63,
+        "valor_total": 19.63,
+        "marca": "Frango Bom",
+        "detalhes_produto": "Peito sem osso e sem pele, resfriado, vendido por kg."
+      },
+      {
+        "codigo": "PROD-008",
+        "descricao": "Detergente Líquido 500ml",
+        "categoria_item": "limpeza",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 2.46,
+        "valor_total": 2.46,
+        "marca": "LimpaJá",
+        "detalhes_produto": "Detergente líquido neutro, frasco de 500 ml."
+      }
+    ],
+    "valor_desconto": 8.0,
+    "valor_total_nota": 128.83,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - ATACAREJO NORDESTE - 09/09/2026 10:15 - CAFÉ TORRADO E MOÍDO TRADICIONAL 500G 1x 19,93 = 19,93 | ARROZ TIPO 1 5KG 2x 25,50 = 51,00 | LEITE INTEGRAL 1L 2x 4,92 = 9,84 | AZEITE EXTRA VIRGEM 500ML 1x 33,97 = 33,97 | PEITO DE FRANGO 1KG 1x 19,63 = 19,63 | DETERGENTE LÍQUIDO 500ML 1x 2,46 = 2,46 - DESCONTO 8,00 - TOTAL 128,83"
+  },
+  {
+    "nota_id": "NF-2026-0025",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-09-13T14:38",
+    "estabelecimento": {
+      "nome": "Farmácia Vida Plena",
+      "cnpj": "90.000.000/0007-70",
+      "tipo_canal": "farmacia"
+    },
+    "categoria_principal": "saude",
+    "forma_pagamento": "cartao_debito",
+    "itens": [
+      {
+        "codigo": "FAR-001",
+        "descricao": "Medicamentos e itens de higiene",
+        "categoria_item": "farmacia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 48.9,
+        "valor_total": 48.9,
+        "marca": "Vida Plena",
+        "detalhes_produto": "Medicamentos e itens de higiene pessoal."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 48.9,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - FARMÁCIA VIDA PLENA - 13/09/2026 14:38 - MEDICAMENTOS E ITENS DE HIGIENE 1x 48,90 = 48,90 - DESCONTO 0,00 - TOTAL 48,90"
+  },
+  {
+    "nota_id": "NF-2026-0021",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-09-14T17:25",
+    "estabelecimento": {
+      "nome": "Posto Avenida",
+      "cnpj": "90.000.000/0003-46",
+      "tipo_canal": "posto"
+    },
+    "categoria_principal": "transporte",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "PROD-006",
+        "descricao": "Gasolina Comum (litro)",
+        "categoria_item": "combustivel",
+        "quantidade": 40,
+        "unidade": "L",
+        "valor_unitario": 6.53,
+        "valor_total": 261.2,
+        "marca": "PetroVale",
+        "detalhes_produto": "Gasolina comum, preço por litro."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 261.2,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - POSTO AVENIDA - 14/09/2026 17:25 - GASOLINA COMUM (LITRO) 40x 6,53 = 261,20 - DESCONTO 0,00 - TOTAL 261,20"
+  },
+  {
+    "nota_id": "NF-2026-0026",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-09-17T12:35",
+    "estabelecimento": {
+      "nome": "TelaPlay Serviços Digitais",
+      "cnpj": "90.000.000/0009-31",
+      "tipo_canal": "servico"
+    },
+    "categoria_principal": "assinaturas",
+    "forma_pagamento": "debito_automatico",
+    "itens": [
+      {
+        "codigo": "STR-001",
+        "descricao": "Assinatura mensal de streaming",
+        "categoria_item": "assinaturas",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 54.9,
+        "valor_total": 54.9,
+        "marca": "TelaPlay",
+        "detalhes_produto": "Assinatura mensal de streaming."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 54.9,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - TELAPLAY SERVIÇOS DIGITAIS - 17/09/2026 12:35 - ASSINATURA MENSAL DE STREAMING 1x 54,90 = 54,90 - DESCONTO 0,00 - TOTAL 54,90"
+  },
+  {
+    "nota_id": "NF-2026-0022",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-09-17T15:05",
+    "estabelecimento": {
+      "nome": "Cine Estação",
+      "cnpj": "90.000.000/0004-27",
+      "tipo_canal": "cinema"
+    },
+    "categoria_principal": "entretenimento",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "PROD-007",
+        "descricao": "Ingresso Cinema Inteira",
+        "categoria_item": "entretenimento",
+        "quantidade": 2,
+        "unidade": "UN",
+        "valor_unitario": 37.69,
+        "valor_total": 75.38,
+        "marca": "Cine Estação",
+        "detalhes_produto": "Ingresso adulto, sessão 2D, inteira."
+      },
+      {
+        "codigo": "ENT-001",
+        "descricao": "Combo pipoca e refrigerante",
+        "categoria_item": "entretenimento",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 34.9,
+        "valor_total": 34.9,
+        "marca": "Cine Estação",
+        "detalhes_produto": "Combo médio de pipoca e refrigerante."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 110.28,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - CINE ESTAÇÃO - 17/09/2026 15:05 - INGRESSO CINEMA INTEIRA 2x 37,69 = 75,38 | COMBO PIPOCA E REFRIGERANTE 1x 34,90 = 34,90 - DESCONTO 0,00 - TOTAL 110,28"
+  },
+  {
+    "nota_id": "MOV-2026-0006",
+    "tipo_movimentacao": "entrada",
+    "data_emissao": "2026-09-18T16:48",
+    "estabelecimento": {
+      "nome": "Rendimentos e Freelas",
+      "cnpj": "90.000.000/0008-50",
+      "tipo_canal": "servico"
+    },
+    "categoria_principal": "renda_extra",
+    "forma_pagamento": "transferencia",
+    "itens": [
+      {
+        "codigo": "REC-002",
+        "descricao": "Rendimentos de freela",
+        "categoria_item": "renda_extra",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 950.0,
+        "valor_total": 950.0,
+        "marca": "Rendimentos diversos",
+        "detalhes_produto": "Crédito por serviços freelance."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 950.0,
+    "texto_ocr_simulado": "COMPROVANTE DE CREDITO - RENDIMENTOS E FREELAS - 18/09/2026 - RENDIMENTOS DE FREELA - TOTAL 950,00"
+  },
+  {
+    "nota_id": "NF-2026-0027",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-09-22T19:07",
+    "estabelecimento": {
+      "nome": "Passeios Costa Azul",
+      "cnpj": "90.000.000/0011-56",
+      "tipo_canal": "turismo"
+    },
+    "categoria_principal": "viagem",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "VIA-001",
+        "descricao": "Passeio e transporte turístico",
+        "categoria_item": "turismo",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 280.0,
+        "valor_total": 280.0,
+        "marca": "Rota Brasil",
+        "detalhes_produto": "Passeio e transporte turístico."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 280.0,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - PASSEIOS COSTA AZUL - 22/09/2026 19:07 - PASSEIO E TRANSPORTE TURÍSTICO 1x 280,00 = 280,00 - DESCONTO 0,00 - TOTAL 280,00"
+  },
+  {
+    "nota_id": "NF-2026-0024",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-09-26T18:27",
+    "estabelecimento": {
+      "nome": "Entrega Expressa",
+      "cnpj": "90.000.000/0006-99",
+      "tipo_canal": "delivery"
+    },
+    "categoria_principal": "restaurantes_delivery",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "DEL-001",
+        "descricao": "Pedidos de refeição e taxa de entrega",
+        "categoria_item": "delivery",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 112.5,
+        "valor_total": 112.5,
+        "marca": "Maré Alta Delivery",
+        "detalhes_produto": "Itens de refeição e taxa de entrega."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 112.5,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - ENTREGA EXPRESSA - 26/09/2026 18:27 - PEDIDOS DE REFEIÇÃO E TAXA DE ENTREGA 1x 112,50 = 112,50 - DESCONTO 0,00 - TOTAL 112,50"
+  },
+  {
+    "nota_id": "NF-2026-0023",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-09-28T09:09",
+    "estabelecimento": {
+      "nome": "Restaurante Sabor da Praça",
+      "cnpj": "90.000.000/0005-08",
+      "tipo_canal": "restaurante"
+    },
+    "categoria_principal": "restaurantes_delivery",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "RES-001",
+        "descricao": "Almoço executivo e bebidas",
+        "categoria_item": "refeicao",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 72.0,
+        "valor_total": 72.0,
+        "marca": "Sabor da Praça",
+        "detalhes_produto": "Refeição individual com bebida."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 72.0,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - RESTAURANTE SABOR DA PRAÇA - 28/09/2026 09:09 - ALMOÇO EXECUTIVO E BEBIDAS 1x 72,00 = 72,00 - DESCONTO 0,00 - TOTAL 72,00"
+  },
+  {
+    "nota_id": "NF-2026-0019",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-09-30T17:56",
+    "estabelecimento": {
+      "nome": "Mercado Bom Vizinho",
+      "cnpj": "90.000.000/0001-84",
+      "tipo_canal": "supermercado"
+    },
+    "categoria_principal": "alimentacao",
+    "forma_pagamento": "cartao_debito",
+    "itens": [
+      {
+        "codigo": "PROD-001",
+        "descricao": "Café Torrado e Moído Tradicional 500g",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 23.17,
+        "valor_total": 23.17,
+        "marca": "Serra Dourada",
+        "detalhes_produto": "Tradicional, torrado e moído, blend de grãos arábica e robusta; embalagem de 500 g. Estimativa de 3.500 a 5.000 grãos por pacote, variável conforme tamanho e torra; sem contagem exata do fabricante."
+      },
+      {
+        "codigo": "PROD-002",
+        "descricao": "Arroz Tipo 1 5kg",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 31.17,
+        "valor_total": 31.17,
+        "marca": "Grão Nobre",
+        "detalhes_produto": "Tipo 1, longo e fino, pacote de 5 kg."
+      },
+      {
+        "codigo": "PROD-003",
+        "descricao": "Leite Integral 1L",
+        "categoria_item": "laticinios",
+        "quantidade": 2,
+        "unidade": "UN",
+        "valor_unitario": 5.56,
+        "valor_total": 11.12,
+        "marca": "Fazenda Clara",
+        "detalhes_produto": "Integral UHT, embalagem de 1 litro."
+      },
+      {
+        "codigo": "PROD-005",
+        "descricao": "Peito de Frango 1kg",
+        "categoria_item": "acougue",
+        "quantidade": 1,
+        "unidade": "KG",
+        "valor_unitario": 20.83,
+        "valor_total": 20.83,
+        "marca": "Frango Bom",
+        "detalhes_produto": "Peito sem osso e sem pele, resfriado, vendido por kg."
+      },
+      {
+        "codigo": "PROD-008",
+        "descricao": "Detergente Líquido 500ml",
+        "categoria_item": "limpeza",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 2.87,
+        "valor_total": 2.87,
+        "marca": "LimpaJá",
+        "detalhes_produto": "Detergente líquido neutro, frasco de 500 ml."
+      }
+    ],
+    "valor_desconto": 4.0,
+    "valor_total_nota": 85.16,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - MERCADO BOM VIZINHO - 30/09/2026 17:56 - CAFÉ TORRADO E MOÍDO TRADICIONAL 500G 1x 23,17 = 23,17 | ARROZ TIPO 1 5KG 1x 31,17 = 31,17 | LEITE INTEGRAL 1L 2x 5,56 = 11,12 | PEITO DE FRANGO 1KG 1x 20,83 = 20,83 | DETERGENTE LÍQUIDO 500ML 1x 2,87 = 2,87 - DESCONTO 4,00 - TOTAL 85,16"
+  },
+  {
+    "nota_id": "NF-2026-0034",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-10-03T19:31",
+    "estabelecimento": {
+      "nome": "Farmácia Vida Plena",
+      "cnpj": "90.000.000/0007-70",
+      "tipo_canal": "farmacia"
+    },
+    "categoria_principal": "saude",
+    "forma_pagamento": "cartao_debito",
+    "itens": [
+      {
+        "codigo": "FAR-001",
+        "descricao": "Medicamentos e itens de higiene",
+        "categoria_item": "farmacia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 48.9,
+        "valor_total": 48.9,
+        "marca": "Vida Plena",
+        "detalhes_produto": "Medicamentos e itens de higiene pessoal."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 48.9,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - FARMÁCIA VIDA PLENA - 03/10/2026 19:31 - MEDICAMENTOS E ITENS DE HIGIENE 1x 48,90 = 48,90 - DESCONTO 0,00 - TOTAL 48,90"
+  },
+  {
+    "nota_id": "MOV-2026-0007",
+    "tipo_movimentacao": "entrada",
+    "data_emissao": "2026-10-05T09:00",
+    "estabelecimento": {
+      "nome": "Empregador Fictício LTDA",
+      "cnpj": "90.000.000/0008-50",
+      "tipo_canal": "servico"
+    },
+    "categoria_principal": "salario",
+    "forma_pagamento": "transferencia",
+    "itens": [
+      {
+        "codigo": "REC-001",
+        "descricao": "Salário mensal",
+        "categoria_item": "salario",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 7500.0,
+        "valor_total": 7500.0,
+        "marca": "Empregador Fictício",
+        "detalhes_produto": "Crédito mensal de salário."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 7500.0,
+    "texto_ocr_simulado": "COMPROVANTE DE CREDITO - EMPREGADOR FICTÍCIO LTDA - 05/10/2026 - SALÁRIO MENSAL - TOTAL 7.500,00"
+  },
+  {
+    "nota_id": "NF-2026-0036",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-10-05T18:30",
+    "estabelecimento": {
+      "nome": "Entrega Expressa",
+      "cnpj": "90.000.000/0006-99",
+      "tipo_canal": "delivery"
+    },
+    "categoria_principal": "restaurantes_delivery",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "DEL-002",
+        "descricao": "Pedido de jantar no fim de semana",
+        "categoria_item": "delivery",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 215.0,
+        "valor_total": 215.0,
+        "marca": "Quintal do Sabor",
+        "detalhes_produto": "Pedido de jantar para o fim de semana."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 215.0,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - ENTREGA EXPRESSA - 05/10/2026 18:30 - PEDIDO DE JANTAR NO FIM DE SEMANA 1x 215,00 = 215,00 - DESCONTO 0,00 - TOTAL 215,00"
+  },
+  {
+    "nota_id": "NF-2026-0033",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-10-08T08:15",
+    "estabelecimento": {
+      "nome": "Entrega Expressa",
+      "cnpj": "90.000.000/0006-99",
+      "tipo_canal": "delivery"
+    },
+    "categoria_principal": "restaurantes_delivery",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "DEL-001",
+        "descricao": "Pedidos de refeição e taxa de entrega",
+        "categoria_item": "delivery",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 245.0,
+        "valor_total": 245.0,
+        "marca": "Maré Alta Delivery",
+        "detalhes_produto": "Itens de refeição e taxa de entrega."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 245.0,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - ENTREGA EXPRESSA - 08/10/2026 08:15 - PEDIDOS DE REFEIÇÃO E TAXA DE ENTREGA 1x 245,00 = 245,00 - DESCONTO 0,00 - TOTAL 245,00"
+  },
+  {
+    "nota_id": "NF-2026-0030",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-10-12T20:10",
+    "estabelecimento": {
+      "nome": "Posto Avenida",
+      "cnpj": "90.000.000/0003-46",
+      "tipo_canal": "posto"
+    },
+    "categoria_principal": "transporte",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "PROD-006",
+        "descricao": "Gasolina Comum (litro)",
+        "categoria_item": "combustivel",
+        "quantidade": 36,
+        "unidade": "L",
+        "valor_unitario": 6.08,
+        "valor_total": 218.88,
+        "marca": "PetroVale",
+        "detalhes_produto": "Gasolina comum, preço por litro."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 218.88,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - POSTO AVENIDA - 12/10/2026 20:10 - GASOLINA COMUM (LITRO) 36x 6,08 = 218,88 - DESCONTO 0,00 - TOTAL 218,88"
+  },
+  {
+    "nota_id": "NF-2026-0028",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-10-15T08:46",
+    "estabelecimento": {
+      "nome": "Mercado Bom Vizinho",
+      "cnpj": "90.000.000/0001-84",
+      "tipo_canal": "supermercado"
+    },
+    "categoria_principal": "alimentacao",
+    "forma_pagamento": "cartao_debito",
+    "itens": [
+      {
+        "codigo": "PROD-001",
+        "descricao": "Café Torrado e Moído Tradicional 500g",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 23.31,
+        "valor_total": 23.31,
+        "marca": "Serra Dourada",
+        "detalhes_produto": "Tradicional, torrado e moído, blend de grãos arábica e robusta; embalagem de 500 g. Estimativa de 3.500 a 5.000 grãos por pacote, variável conforme tamanho e torra; sem contagem exata do fabricante."
+      },
+      {
+        "codigo": "PROD-002",
+        "descricao": "Arroz Tipo 1 5kg",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 28.61,
+        "valor_total": 28.61,
+        "marca": "Grão Nobre",
+        "detalhes_produto": "Tipo 1, longo e fino, pacote de 5 kg."
+      },
+      {
+        "codigo": "PROD-003",
+        "descricao": "Leite Integral 1L",
+        "categoria_item": "laticinios",
+        "quantidade": 2,
+        "unidade": "UN",
+        "valor_unitario": 5.59,
+        "valor_total": 11.18,
+        "marca": "Fazenda Clara",
+        "detalhes_produto": "Integral UHT, embalagem de 1 litro."
+      },
+      {
+        "codigo": "PROD-005",
+        "descricao": "Peito de Frango 1kg",
+        "categoria_item": "acougue",
+        "quantidade": 1,
+        "unidade": "KG",
+        "valor_unitario": 22.96,
+        "valor_total": 22.96,
+        "marca": "Frango Bom",
+        "detalhes_produto": "Peito sem osso e sem pele, resfriado, vendido por kg."
+      },
+      {
+        "codigo": "PROD-008",
+        "descricao": "Detergente Líquido 500ml",
+        "categoria_item": "limpeza",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 2.88,
+        "valor_total": 2.88,
+        "marca": "LimpaJá",
+        "detalhes_produto": "Detergente líquido neutro, frasco de 500 ml."
+      }
+    ],
+    "valor_desconto": 4.0,
+    "valor_total_nota": 84.94,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - MERCADO BOM VIZINHO - 15/10/2026 08:46 - CAFÉ TORRADO E MOÍDO TRADICIONAL 500G 1x 23,31 = 23,31 | ARROZ TIPO 1 5KG 1x 28,61 = 28,61 | LEITE INTEGRAL 1L 2x 5,59 = 11,18 | PEITO DE FRANGO 1KG 1x 22,96 = 22,96 | DETERGENTE LÍQUIDO 500ML 1x 2,88 = 2,88 - DESCONTO 4,00 - TOTAL 84,94"
+  },
+  {
+    "nota_id": "NF-2026-0031",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-10-16T08:07",
+    "estabelecimento": {
+      "nome": "Cine Estação",
+      "cnpj": "90.000.000/0004-27",
+      "tipo_canal": "cinema"
+    },
+    "categoria_principal": "entretenimento",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "PROD-007",
+        "descricao": "Ingresso Cinema Inteira",
+        "categoria_item": "entretenimento",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 41.01,
+        "valor_total": 41.01,
+        "marca": "Cine Estação",
+        "detalhes_produto": "Ingresso adulto, sessão 2D, inteira."
+      },
+      {
+        "codigo": "ENT-001",
+        "descricao": "Combo pipoca e refrigerante",
+        "categoria_item": "entretenimento",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 42.9,
+        "valor_total": 42.9,
+        "marca": "Cine Estação",
+        "detalhes_produto": "Combo médio de pipoca e refrigerante."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 83.91,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - CINE ESTAÇÃO - 16/10/2026 08:07 - INGRESSO CINEMA INTEIRA 1x 41,01 = 41,01 | COMBO PIPOCA E REFRIGERANTE 1x 42,90 = 42,90 - DESCONTO 0,00 - TOTAL 83,91"
+  },
+  {
+    "nota_id": "MOV-2026-0008",
+    "tipo_movimentacao": "entrada",
+    "data_emissao": "2026-10-18T10:16",
+    "estabelecimento": {
+      "nome": "Rendimentos e Freelas",
+      "cnpj": "90.000.000/0008-50",
+      "tipo_canal": "servico"
+    },
+    "categoria_principal": "renda_extra",
+    "forma_pagamento": "transferencia",
+    "itens": [
+      {
+        "codigo": "REC-002",
+        "descricao": "Rendimentos de freela",
+        "categoria_item": "renda_extra",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 1280.0,
+        "valor_total": 1280.0,
+        "marca": "Rendimentos diversos",
+        "detalhes_produto": "Crédito por serviços freelance."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 1280.0,
+    "texto_ocr_simulado": "COMPROVANTE DE CREDITO - RENDIMENTOS E FREELAS - 18/10/2026 - RENDIMENTOS DE FREELA - TOTAL 1.280,00"
+  },
+  {
+    "nota_id": "NF-2026-0035",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-10-25T16:49",
+    "estabelecimento": {
+      "nome": "Serviços Urbanos",
+      "cnpj": "90.000.000/0008-50",
+      "tipo_canal": "servico"
+    },
+    "categoria_principal": "moradia",
+    "forma_pagamento": "debito_automatico",
+    "itens": [
+      {
+        "codigo": "CON-001",
+        "descricao": "Conta de energia e água",
+        "categoria_item": "contas_consumo",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 185.0,
+        "valor_total": 185.0,
+        "marca": "Serviços Urbanos",
+        "detalhes_produto": "Fatura mensal de energia e água."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 185.0,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - SERVIÇOS URBANOS - 25/10/2026 16:49 - CONTA DE ENERGIA E ÁGUA 1x 185,00 = 185,00 - DESCONTO 0,00 - TOTAL 185,00"
+  },
+  {
+    "nota_id": "NF-2026-0029",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-10-27T18:32",
+    "estabelecimento": {
+      "nome": "Atacarejo Nordeste",
+      "cnpj": "90.000.000/0002-65",
+      "tipo_canal": "atacado"
+    },
+    "categoria_principal": "alimentacao",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "PROD-001",
+        "descricao": "Café Torrado e Moído Tradicional 500g",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 20.05,
+        "valor_total": 20.05,
+        "marca": "Serra Dourada",
+        "detalhes_produto": "Tradicional, torrado e moído, blend de grãos arábica e robusta; embalagem de 500 g. Estimativa de 3.500 a 5.000 grãos por pacote, variável conforme tamanho e torra; sem contagem exata do fabricante."
+      },
+      {
+        "codigo": "PROD-002",
+        "descricao": "Arroz Tipo 1 5kg",
+        "categoria_item": "mercearia",
+        "quantidade": 2,
+        "unidade": "UN",
+        "valor_unitario": 27.75,
+        "valor_total": 55.5,
+        "marca": "Grão Nobre",
+        "detalhes_produto": "Tipo 1, longo e fino, pacote de 5 kg."
+      },
+      {
+        "codigo": "PROD-003",
+        "descricao": "Leite Integral 1L",
+        "categoria_item": "laticinios",
+        "quantidade": 2,
+        "unidade": "UN",
+        "valor_unitario": 4.71,
+        "valor_total": 9.42,
+        "marca": "Fazenda Clara",
+        "detalhes_produto": "Integral UHT, embalagem de 1 litro."
+      },
+      {
+        "codigo": "PROD-004",
+        "descricao": "Azeite Extra Virgem 500ml",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 35.17,
+        "valor_total": 35.17,
+        "marca": "Oliva Real",
+        "detalhes_produto": "Extra virgem, acidez máxima de 0,5%, garrafa de 500 ml."
+      },
+      {
+        "codigo": "PROD-005",
+        "descricao": "Peito de Frango 1kg",
+        "categoria_item": "acougue",
+        "quantidade": 1,
+        "unidade": "KG",
+        "valor_unitario": 18.02,
+        "valor_total": 18.02,
+        "marca": "Frango Bom",
+        "detalhes_produto": "Peito sem osso e sem pele, resfriado, vendido por kg."
+      },
+      {
+        "codigo": "PROD-008",
+        "descricao": "Detergente Líquido 500ml",
+        "categoria_item": "limpeza",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 2.53,
+        "valor_total": 2.53,
+        "marca": "LimpaJá",
+        "detalhes_produto": "Detergente líquido neutro, frasco de 500 ml."
+      }
+    ],
+    "valor_desconto": 8.0,
+    "valor_total_nota": 132.69,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - ATACAREJO NORDESTE - 27/10/2026 18:32 - CAFÉ TORRADO E MOÍDO TRADICIONAL 500G 1x 20,05 = 20,05 | ARROZ TIPO 1 5KG 2x 27,75 = 55,50 | LEITE INTEGRAL 1L 2x 4,71 = 9,42 | AZEITE EXTRA VIRGEM 500ML 1x 35,17 = 35,17 | PEITO DE FRANGO 1KG 1x 18,02 = 18,02 | DETERGENTE LÍQUIDO 500ML 1x 2,53 = 2,53 - DESCONTO 8,00 - TOTAL 132,69"
+  },
+  {
+    "nota_id": "NF-2026-0032",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-10-29T21:51",
+    "estabelecimento": {
+      "nome": "Restaurante Sabor da Praça",
+      "cnpj": "90.000.000/0005-08",
+      "tipo_canal": "restaurante"
+    },
+    "categoria_principal": "restaurantes_delivery",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "RES-001",
+        "descricao": "Almoço executivo e bebidas",
+        "categoria_item": "refeicao",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 215.0,
+        "valor_total": 215.0,
+        "marca": "Sabor da Praça",
+        "detalhes_produto": "Refeição individual com bebida."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 215.0,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - RESTAURANTE SABOR DA PRAÇA - 29/10/2026 21:51 - ALMOÇO EXECUTIVO E BEBIDAS 1x 215,00 = 215,00 - DESCONTO 0,00 - TOTAL 215,00"
+  },
+  {
+    "nota_id": "NF-2026-0041",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-11-03T16:15",
+    "estabelecimento": {
+      "nome": "Restaurante Sabor da Praça",
+      "cnpj": "90.000.000/0005-08",
+      "tipo_canal": "restaurante"
+    },
+    "categoria_principal": "restaurantes_delivery",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "RES-001",
+        "descricao": "Almoço executivo e bebidas",
+        "categoria_item": "refeicao",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 215.0,
+        "valor_total": 215.0,
+        "marca": "Sabor da Praça",
+        "detalhes_produto": "Refeição individual com bebida."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 215.0,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - RESTAURANTE SABOR DA PRAÇA - 03/11/2026 16:15 - ALMOÇO EXECUTIVO E BEBIDAS 1x 215,00 = 215,00 - DESCONTO 0,00 - TOTAL 215,00"
+  },
+  {
+    "nota_id": "MOV-2026-0009",
+    "tipo_movimentacao": "entrada",
+    "data_emissao": "2026-11-05T09:00",
+    "estabelecimento": {
+      "nome": "Empregador Fictício LTDA",
+      "cnpj": "90.000.000/0008-50",
+      "tipo_canal": "servico"
+    },
+    "categoria_principal": "salario",
+    "forma_pagamento": "transferencia",
+    "itens": [
+      {
+        "codigo": "REC-001",
+        "descricao": "Salário mensal",
+        "categoria_item": "salario",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 7500.0,
+        "valor_total": 7500.0,
+        "marca": "Empregador Fictício",
+        "detalhes_produto": "Crédito mensal de salário."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 7500.0,
+    "texto_ocr_simulado": "COMPROVANTE DE CREDITO - EMPREGADOR FICTÍCIO LTDA - 05/11/2026 - SALÁRIO MENSAL - TOTAL 7.500,00"
+  },
+  {
+    "nota_id": "NF-2026-0045",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-11-07T09:06",
+    "estabelecimento": {
+      "nome": "Entrega Expressa",
+      "cnpj": "90.000.000/0006-99",
+      "tipo_canal": "delivery"
+    },
+    "categoria_principal": "restaurantes_delivery",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "DEL-002",
+        "descricao": "Pedido de jantar no fim de semana",
+        "categoria_item": "delivery",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 235.0,
+        "valor_total": 235.0,
+        "marca": "Quintal do Sabor",
+        "detalhes_produto": "Pedido de jantar para o fim de semana."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 235.0,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - ENTREGA EXPRESSA - 07/11/2026 09:06 - PEDIDO DE JANTAR NO FIM DE SEMANA 1x 235,00 = 235,00 - DESCONTO 0,00 - TOTAL 235,00"
+  },
+  {
+    "nota_id": "NF-2026-0039",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-11-08T08:04",
+    "estabelecimento": {
+      "nome": "Posto Avenida",
+      "cnpj": "90.000.000/0003-46",
+      "tipo_canal": "posto"
+    },
+    "categoria_principal": "transporte",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "PROD-006",
+        "descricao": "Gasolina Comum (litro)",
+        "categoria_item": "combustivel",
+        "quantidade": 36,
+        "unidade": "L",
+        "valor_unitario": 6.61,
+        "valor_total": 237.96,
+        "marca": "PetroVale",
+        "detalhes_produto": "Gasolina comum, preço por litro."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 237.96,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - POSTO AVENIDA - 08/11/2026 08:04 - GASOLINA COMUM (LITRO) 36x 6,61 = 237,96 - DESCONTO 0,00 - TOTAL 237,96"
+  },
+  {
+    "nota_id": "NF-2026-0044",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-11-08T20:30",
+    "estabelecimento": {
+      "nome": "TelaPlay Serviços Digitais",
+      "cnpj": "90.000.000/0009-31",
+      "tipo_canal": "servico"
+    },
+    "categoria_principal": "assinaturas",
+    "forma_pagamento": "debito_automatico",
+    "itens": [
+      {
+        "codigo": "STR-001",
+        "descricao": "Assinatura mensal de streaming",
+        "categoria_item": "assinaturas",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 54.9,
+        "valor_total": 54.9,
+        "marca": "TelaPlay",
+        "detalhes_produto": "Assinatura mensal de streaming."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 54.9,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - TELAPLAY SERVIÇOS DIGITAIS - 08/11/2026 20:30 - ASSINATURA MENSAL DE STREAMING 1x 54,90 = 54,90 - DESCONTO 0,00 - TOTAL 54,90"
+  },
+  {
+    "nota_id": "NF-2026-0038",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-11-11T08:37",
+    "estabelecimento": {
+      "nome": "Atacarejo Nordeste",
+      "cnpj": "90.000.000/0002-65",
+      "tipo_canal": "atacado"
+    },
+    "categoria_principal": "alimentacao",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "PROD-001",
+        "descricao": "Café Torrado e Moído Tradicional 500g",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 21.38,
+        "valor_total": 21.38,
+        "marca": "Serra Dourada",
+        "detalhes_produto": "Tradicional, torrado e moído, blend de grãos arábica e robusta; embalagem de 500 g. Estimativa de 3.500 a 5.000 grãos por pacote, variável conforme tamanho e torra; sem contagem exata do fabricante."
+      },
+      {
+        "codigo": "PROD-002",
+        "descricao": "Arroz Tipo 1 5kg",
+        "categoria_item": "mercearia",
+        "quantidade": 2,
+        "unidade": "UN",
+        "valor_unitario": 27.12,
+        "valor_total": 54.24,
+        "marca": "Grão Nobre",
+        "detalhes_produto": "Tipo 1, longo e fino, pacote de 5 kg."
+      },
+      {
+        "codigo": "PROD-003",
+        "descricao": "Leite Integral 1L",
+        "categoria_item": "laticinios",
+        "quantidade": 2,
+        "unidade": "UN",
+        "valor_unitario": 4.54,
+        "valor_total": 9.08,
+        "marca": "Fazenda Clara",
+        "detalhes_produto": "Integral UHT, embalagem de 1 litro."
+      },
+      {
+        "codigo": "PROD-004",
+        "descricao": "Azeite Extra Virgem 500ml",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 32.71,
+        "valor_total": 32.71,
+        "marca": "Oliva Real",
+        "detalhes_produto": "Extra virgem, acidez máxima de 0,5%, garrafa de 500 ml."
+      },
+      {
+        "codigo": "PROD-005",
+        "descricao": "Peito de Frango 1kg",
+        "categoria_item": "acougue",
+        "quantidade": 1,
+        "unidade": "KG",
+        "valor_unitario": 18.9,
+        "valor_total": 18.9,
+        "marca": "Frango Bom",
+        "detalhes_produto": "Peito sem osso e sem pele, resfriado, vendido por kg."
+      },
+      {
+        "codigo": "PROD-008",
+        "descricao": "Detergente Líquido 500ml",
+        "categoria_item": "limpeza",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 2.39,
+        "valor_total": 2.39,
+        "marca": "LimpaJá",
+        "detalhes_produto": "Detergente líquido neutro, frasco de 500 ml."
+      }
+    ],
+    "valor_desconto": 8.0,
+    "valor_total_nota": 130.7,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - ATACAREJO NORDESTE - 11/11/2026 08:37 - CAFÉ TORRADO E MOÍDO TRADICIONAL 500G 1x 21,38 = 21,38 | ARROZ TIPO 1 5KG 2x 27,12 = 54,24 | LEITE INTEGRAL 1L 2x 4,54 = 9,08 | AZEITE EXTRA VIRGEM 500ML 1x 32,71 = 32,71 | PEITO DE FRANGO 1KG 1x 18,90 = 18,90 | DETERGENTE LÍQUIDO 500ML 1x 2,39 = 2,39 - DESCONTO 8,00 - TOTAL 130,70"
+  },
+  {
+    "nota_id": "MOV-2026-0010",
+    "tipo_movimentacao": "entrada",
+    "data_emissao": "2026-11-18T14:22",
+    "estabelecimento": {
+      "nome": "Rendimentos e Freelas",
+      "cnpj": "90.000.000/0008-50",
+      "tipo_canal": "servico"
+    },
+    "categoria_principal": "renda_extra",
+    "forma_pagamento": "transferencia",
+    "itens": [
+      {
+        "codigo": "REC-002",
+        "descricao": "Rendimentos de freela",
+        "categoria_item": "renda_extra",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 1280.0,
+        "valor_total": 1280.0,
+        "marca": "Rendimentos diversos",
+        "detalhes_produto": "Crédito por serviços freelance."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 1280.0,
+    "texto_ocr_simulado": "COMPROVANTE DE CREDITO - RENDIMENTOS E FREELAS - 18/11/2026 - RENDIMENTOS DE FREELA - TOTAL 1.280,00"
+  },
+  {
+    "nota_id": "NF-2026-0042",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-11-22T15:13",
+    "estabelecimento": {
+      "nome": "Entrega Expressa",
+      "cnpj": "90.000.000/0006-99",
+      "tipo_canal": "delivery"
+    },
+    "categoria_principal": "restaurantes_delivery",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "DEL-001",
+        "descricao": "Pedidos de refeição e taxa de entrega",
+        "categoria_item": "delivery",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 245.0,
+        "valor_total": 245.0,
+        "marca": "Maré Alta Delivery",
+        "detalhes_produto": "Itens de refeição e taxa de entrega."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 245.0,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - ENTREGA EXPRESSA - 22/11/2026 15:13 - PEDIDOS DE REFEIÇÃO E TAXA DE ENTREGA 1x 245,00 = 245,00 - DESCONTO 0,00 - TOTAL 245,00"
+  },
+  {
+    "nota_id": "NF-2026-0037",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-11-22T18:23",
+    "estabelecimento": {
+      "nome": "Mercado Bom Vizinho",
+      "cnpj": "90.000.000/0001-84",
+      "tipo_canal": "supermercado"
+    },
+    "categoria_principal": "alimentacao",
+    "forma_pagamento": "cartao_debito",
+    "itens": [
+      {
+        "codigo": "PROD-001",
+        "descricao": "Café Torrado e Moído Tradicional 500g",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 22.98,
+        "valor_total": 22.98,
+        "marca": "Serra Dourada",
+        "detalhes_produto": "Tradicional, torrado e moído, blend de grãos arábica e robusta; embalagem de 500 g. Estimativa de 3.500 a 5.000 grãos por pacote, variável conforme tamanho e torra; sem contagem exata do fabricante."
+      },
+      {
+        "codigo": "PROD-002",
+        "descricao": "Arroz Tipo 1 5kg",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 32.45,
+        "valor_total": 32.45,
+        "marca": "Grão Nobre",
+        "detalhes_produto": "Tipo 1, longo e fino, pacote de 5 kg."
+      },
+      {
+        "codigo": "PROD-003",
+        "descricao": "Leite Integral 1L",
+        "categoria_item": "laticinios",
+        "quantidade": 2,
+        "unidade": "UN",
+        "valor_unitario": 5.51,
+        "valor_total": 11.02,
+        "marca": "Fazenda Clara",
+        "detalhes_produto": "Integral UHT, embalagem de 1 litro."
+      },
+      {
+        "codigo": "PROD-005",
+        "descricao": "Peito de Frango 1kg",
+        "categoria_item": "acougue",
+        "quantidade": 1,
+        "unidade": "KG",
+        "valor_unitario": 22.43,
+        "valor_total": 22.43,
+        "marca": "Frango Bom",
+        "detalhes_produto": "Peito sem osso e sem pele, resfriado, vendido por kg."
+      },
+      {
+        "codigo": "PROD-008",
+        "descricao": "Detergente Líquido 500ml",
+        "categoria_item": "limpeza",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 3.05,
+        "valor_total": 3.05,
+        "marca": "LimpaJá",
+        "detalhes_produto": "Detergente líquido neutro, frasco de 500 ml."
+      }
+    ],
+    "valor_desconto": 2.5,
+    "valor_total_nota": 89.43,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - MERCADO BOM VIZINHO - 22/11/2026 18:23 - CAFÉ TORRADO E MOÍDO TRADICIONAL 500G 1x 22,98 = 22,98 | ARROZ TIPO 1 5KG 1x 32,45 = 32,45 | LEITE INTEGRAL 1L 2x 5,51 = 11,02 | PEITO DE FRANGO 1KG 1x 22,43 = 22,43 | DETERGENTE LÍQUIDO 500ML 1x 3,05 = 3,05 - DESCONTO 2,50 - TOTAL 89,43"
+  },
+  {
+    "nota_id": "NF-2026-0043",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-11-24T17:36",
+    "estabelecimento": {
+      "nome": "Farmácia Vida Plena",
+      "cnpj": "90.000.000/0007-70",
+      "tipo_canal": "farmacia"
+    },
+    "categoria_principal": "saude",
+    "forma_pagamento": "cartao_debito",
+    "itens": [
+      {
+        "codigo": "FAR-001",
+        "descricao": "Medicamentos e itens de higiene",
+        "categoria_item": "farmacia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 76.4,
+        "valor_total": 76.4,
+        "marca": "Vida Plena",
+        "detalhes_produto": "Medicamentos e itens de higiene pessoal."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 76.4,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - FARMÁCIA VIDA PLENA - 24/11/2026 17:36 - MEDICAMENTOS E ITENS DE HIGIENE 1x 76,40 = 76,40 - DESCONTO 0,00 - TOTAL 76,40"
+  },
+  {
+    "nota_id": "NF-2026-0040",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-11-29T08:55",
+    "estabelecimento": {
+      "nome": "Cine Estação",
+      "cnpj": "90.000.000/0004-27",
+      "tipo_canal": "cinema"
+    },
+    "categoria_principal": "entretenimento",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "PROD-007",
+        "descricao": "Ingresso Cinema Inteira",
+        "categoria_item": "entretenimento",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 38.13,
+        "valor_total": 38.13,
+        "marca": "Cine Estação",
+        "detalhes_produto": "Ingresso adulto, sessão 2D, inteira."
+      },
+      {
+        "codigo": "ENT-001",
+        "descricao": "Combo pipoca e refrigerante",
+        "categoria_item": "entretenimento",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 34.9,
+        "valor_total": 34.9,
+        "marca": "Cine Estação",
+        "detalhes_produto": "Combo médio de pipoca e refrigerante."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 73.03,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - CINE ESTAÇÃO - 29/11/2026 08:55 - INGRESSO CINEMA INTEIRA 1x 38,13 = 38,13 | COMBO PIPOCA E REFRIGERANTE 1x 34,90 = 34,90 - DESCONTO 0,00 - TOTAL 73,03"
+  },
+  {
+    "nota_id": "NF-2026-0052",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-12-01T10:24",
+    "estabelecimento": {
+      "nome": "Farmácia Vida Plena",
+      "cnpj": "90.000.000/0007-70",
+      "tipo_canal": "farmacia"
+    },
+    "categoria_principal": "saude",
+    "forma_pagamento": "cartao_debito",
+    "itens": [
+      {
+        "codigo": "FAR-001",
+        "descricao": "Medicamentos e itens de higiene",
+        "categoria_item": "farmacia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 163.5,
+        "valor_total": 163.5,
+        "marca": "Vida Plena",
+        "detalhes_produto": "Medicamentos e itens de higiene pessoal."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 163.5,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - FARMÁCIA VIDA PLENA - 01/12/2026 10:24 - MEDICAMENTOS E ITENS DE HIGIENE 1x 163,50 = 163,50 - DESCONTO 0,00 - TOTAL 163,50"
+  },
+  {
+    "nota_id": "NF-2026-0050",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-12-02T10:26",
+    "estabelecimento": {
+      "nome": "Restaurante Sabor da Praça",
+      "cnpj": "90.000.000/0005-08",
+      "tipo_canal": "restaurante"
+    },
+    "categoria_principal": "restaurantes_delivery",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "RES-001",
+        "descricao": "Almoço executivo e bebidas",
+        "categoria_item": "refeicao",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 72.0,
+        "valor_total": 72.0,
+        "marca": "Sabor da Praça",
+        "detalhes_produto": "Refeição individual com bebida."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 72.0,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - RESTAURANTE SABOR DA PRAÇA - 02/12/2026 10:26 - ALMOÇO EXECUTIVO E BEBIDAS 1x 72,00 = 72,00 - DESCONTO 0,00 - TOTAL 72,00"
+  },
+  {
+    "nota_id": "NF-2026-0054",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-12-03T14:44",
+    "estabelecimento": {
+      "nome": "Oficina e Mobilidade Central",
+      "cnpj": "90.000.000/0012-37",
+      "tipo_canal": "servico"
+    },
+    "categoria_principal": "transporte",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "MOB-001",
+        "descricao": "Manutenção ou transporte por aplicativo",
+        "categoria_item": "mobilidade",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 125.0,
+        "valor_total": 125.0,
+        "marca": "Mobilidade Central",
+        "detalhes_produto": "Manutenção de veículo ou transporte por aplicativo."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 125.0,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - OFICINA E MOBILIDADE CENTRAL - 03/12/2026 14:44 - MANUTENÇÃO OU TRANSPORTE POR APLICATIVO 1x 125,00 = 125,00 - DESCONTO 0,00 - TOTAL 125,00"
+  },
+  {
+    "nota_id": "NF-2026-0047",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-12-04T10:17",
+    "estabelecimento": {
+      "nome": "Atacarejo Nordeste",
+      "cnpj": "90.000.000/0002-65",
+      "tipo_canal": "atacado"
+    },
+    "categoria_principal": "alimentacao",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "PROD-001",
+        "descricao": "Café Torrado e Moído Tradicional 500g",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 19.88,
+        "valor_total": 19.88,
+        "marca": "Serra Dourada",
+        "detalhes_produto": "Tradicional, torrado e moído, blend de grãos arábica e robusta; embalagem de 500 g. Estimativa de 3.500 a 5.000 grãos por pacote, variável conforme tamanho e torra; sem contagem exata do fabricante."
+      },
+      {
+        "codigo": "PROD-002",
+        "descricao": "Arroz Tipo 1 5kg",
+        "categoria_item": "mercearia",
+        "quantidade": 2,
+        "unidade": "UN",
+        "valor_unitario": 25.96,
+        "valor_total": 51.92,
+        "marca": "Grão Nobre",
+        "detalhes_produto": "Tipo 1, longo e fino, pacote de 5 kg."
+      },
+      {
+        "codigo": "PROD-003",
+        "descricao": "Leite Integral 1L",
+        "categoria_item": "laticinios",
+        "quantidade": 2,
+        "unidade": "UN",
+        "valor_unitario": 4.77,
+        "valor_total": 9.54,
+        "marca": "Fazenda Clara",
+        "detalhes_produto": "Integral UHT, embalagem de 1 litro."
+      },
+      {
+        "codigo": "PROD-004",
+        "descricao": "Azeite Extra Virgem 500ml",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 35.59,
+        "valor_total": 35.59,
+        "marca": "Oliva Real",
+        "detalhes_produto": "Extra virgem, acidez máxima de 0,5%, garrafa de 500 ml."
+      },
+      {
+        "codigo": "PROD-005",
+        "descricao": "Peito de Frango 1kg",
+        "categoria_item": "acougue",
+        "quantidade": 1,
+        "unidade": "KG",
+        "valor_unitario": 19.98,
+        "valor_total": 19.98,
+        "marca": "Frango Bom",
+        "detalhes_produto": "Peito sem osso e sem pele, resfriado, vendido por kg."
+      },
+      {
+        "codigo": "PROD-008",
+        "descricao": "Detergente Líquido 500ml",
+        "categoria_item": "limpeza",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 2.51,
+        "valor_total": 2.51,
+        "marca": "LimpaJá",
+        "detalhes_produto": "Detergente líquido neutro, frasco de 500 ml."
+      }
+    ],
+    "valor_desconto": 5.0,
+    "valor_total_nota": 134.42,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - ATACAREJO NORDESTE - 04/12/2026 10:17 - CAFÉ TORRADO E MOÍDO TRADICIONAL 500G 1x 19,88 = 19,88 | ARROZ TIPO 1 5KG 2x 25,96 = 51,92 | LEITE INTEGRAL 1L 2x 4,77 = 9,54 | AZEITE EXTRA VIRGEM 500ML 1x 35,59 = 35,59 | PEITO DE FRANGO 1KG 1x 19,98 = 19,98 | DETERGENTE LÍQUIDO 500ML 1x 2,51 = 2,51 - DESCONTO 5,00 - TOTAL 134,42"
+  },
+  {
+    "nota_id": "NF-2026-0051",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-12-04T11:55",
+    "estabelecimento": {
+      "nome": "Entrega Expressa",
+      "cnpj": "90.000.000/0006-99",
+      "tipo_canal": "delivery"
+    },
+    "categoria_principal": "restaurantes_delivery",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "DEL-001",
+        "descricao": "Pedidos de refeição e taxa de entrega",
+        "categoria_item": "delivery",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 178.0,
+        "valor_total": 178.0,
+        "marca": "Maré Alta Delivery",
+        "detalhes_produto": "Itens de refeição e taxa de entrega."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 178.0,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - ENTREGA EXPRESSA - 04/12/2026 11:55 - PEDIDOS DE REFEIÇÃO E TAXA DE ENTREGA 1x 178,00 = 178,00 - DESCONTO 0,00 - TOTAL 178,00"
+  },
+  {
+    "nota_id": "NF-2026-0053",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-12-04T12:59",
+    "estabelecimento": {
+      "nome": "Serviços Urbanos",
+      "cnpj": "90.000.000/0008-50",
+      "tipo_canal": "servico"
+    },
+    "categoria_principal": "moradia",
+    "forma_pagamento": "debito_automatico",
+    "itens": [
+      {
+        "codigo": "CON-001",
+        "descricao": "Conta de energia e água",
+        "categoria_item": "contas_consumo",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 185.0,
+        "valor_total": 185.0,
+        "marca": "Serviços Urbanos",
+        "detalhes_produto": "Fatura mensal de energia e água."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 185.0,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - SERVIÇOS URBANOS - 04/12/2026 12:59 - CONTA DE ENERGIA E ÁGUA 1x 185,00 = 185,00 - DESCONTO 0,00 - TOTAL 185,00"
+  },
+  {
+    "nota_id": "NF-2026-0046",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-12-04T19:21",
+    "estabelecimento": {
+      "nome": "Mercado Bom Vizinho",
+      "cnpj": "90.000.000/0001-84",
+      "tipo_canal": "supermercado"
+    },
+    "categoria_principal": "alimentacao",
+    "forma_pagamento": "cartao_debito",
+    "itens": [
+      {
+        "codigo": "PROD-001",
+        "descricao": "Café Torrado e Moído Tradicional 500g",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 24.29,
+        "valor_total": 24.29,
+        "marca": "Serra Dourada",
+        "detalhes_produto": "Tradicional, torrado e moído, blend de grãos arábica e robusta; embalagem de 500 g. Estimativa de 3.500 a 5.000 grãos por pacote, variável conforme tamanho e torra; sem contagem exata do fabricante."
+      },
+      {
+        "codigo": "PROD-002",
+        "descricao": "Arroz Tipo 1 5kg",
+        "categoria_item": "mercearia",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 31.72,
+        "valor_total": 31.72,
+        "marca": "Grão Nobre",
+        "detalhes_produto": "Tipo 1, longo e fino, pacote de 5 kg."
+      },
+      {
+        "codigo": "PROD-003",
+        "descricao": "Leite Integral 1L",
+        "categoria_item": "laticinios",
+        "quantidade": 2,
+        "unidade": "UN",
+        "valor_unitario": 5.32,
+        "valor_total": 10.64,
+        "marca": "Fazenda Clara",
+        "detalhes_produto": "Integral UHT, embalagem de 1 litro."
+      },
+      {
+        "codigo": "PROD-005",
+        "descricao": "Peito de Frango 1kg",
+        "categoria_item": "acougue",
+        "quantidade": 1,
+        "unidade": "KG",
+        "valor_unitario": 21.2,
+        "valor_total": 21.2,
+        "marca": "Frango Bom",
+        "detalhes_produto": "Peito sem osso e sem pele, resfriado, vendido por kg."
+      },
+      {
+        "codigo": "PROD-008",
+        "descricao": "Detergente Líquido 500ml",
+        "categoria_item": "limpeza",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 2.8,
+        "valor_total": 2.8,
+        "marca": "LimpaJá",
+        "detalhes_produto": "Detergente líquido neutro, frasco de 500 ml."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 90.65,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - MERCADO BOM VIZINHO - 04/12/2026 19:21 - CAFÉ TORRADO E MOÍDO TRADICIONAL 500G 1x 24,29 = 24,29 | ARROZ TIPO 1 5KG 1x 31,72 = 31,72 | LEITE INTEGRAL 1L 2x 5,32 = 10,64 | PEITO DE FRANGO 1KG 1x 21,20 = 21,20 | DETERGENTE LÍQUIDO 500ML 1x 2,80 = 2,80 - DESCONTO 0,00 - TOTAL 90,65"
+  },
+  {
+    "nota_id": "NF-2026-0048",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-12-04T20:55",
+    "estabelecimento": {
+      "nome": "Posto Avenida",
+      "cnpj": "90.000.000/0003-46",
+      "tipo_canal": "posto"
+    },
+    "categoria_principal": "transporte",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "PROD-006",
+        "descricao": "Gasolina Comum (litro)",
+        "categoria_item": "combustivel",
+        "quantidade": 36,
+        "unidade": "L",
+        "valor_unitario": 5.9,
+        "valor_total": 212.4,
+        "marca": "PetroVale",
+        "detalhes_produto": "Gasolina comum, preço por litro."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 212.4,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - POSTO AVENIDA - 04/12/2026 20:55 - GASOLINA COMUM (LITRO) 36x 5,90 = 212,40 - DESCONTO 0,00 - TOTAL 212,40"
+  },
+  {
+    "nota_id": "MOV-2026-0011",
+    "tipo_movimentacao": "entrada",
+    "data_emissao": "2026-12-05T09:00",
+    "estabelecimento": {
+      "nome": "Empregador Fictício LTDA",
+      "cnpj": "90.000.000/0008-50",
+      "tipo_canal": "servico"
+    },
+    "categoria_principal": "salario",
+    "forma_pagamento": "transferencia",
+    "itens": [
+      {
+        "codigo": "REC-001",
+        "descricao": "Salário mensal",
+        "categoria_item": "salario",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 7500.0,
+        "valor_total": 7500.0,
+        "marca": "Empregador Fictício",
+        "detalhes_produto": "Crédito mensal de salário."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 7500.0,
+    "texto_ocr_simulado": "COMPROVANTE DE CREDITO - EMPREGADOR FICTÍCIO LTDA - 05/12/2026 - SALÁRIO MENSAL - TOTAL 7.500,00"
+  },
+  {
+    "nota_id": "NF-2026-0049",
+    "tipo_movimentacao": "saida",
+    "data_emissao": "2026-12-05T21:00",
+    "estabelecimento": {
+      "nome": "Cine Estação",
+      "cnpj": "90.000.000/0004-27",
+      "tipo_canal": "cinema"
+    },
+    "categoria_principal": "entretenimento",
+    "forma_pagamento": "cartao_credito",
+    "itens": [
+      {
+        "codigo": "PROD-007",
+        "descricao": "Ingresso Cinema Inteira",
+        "categoria_item": "entretenimento",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 36.79,
+        "valor_total": 36.79,
+        "marca": "Cine Estação",
+        "detalhes_produto": "Ingresso adulto, sessão 2D, inteira."
+      },
+      {
+        "codigo": "ENT-001",
+        "descricao": "Combo pipoca e refrigerante",
+        "categoria_item": "entretenimento",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 49.9,
+        "valor_total": 49.9,
+        "marca": "Cine Estação",
+        "detalhes_produto": "Combo médio de pipoca e refrigerante."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 86.69,
+    "texto_ocr_simulado": "CUPOM FISCAL ELETRONICO - CINE ESTAÇÃO - 05/12/2026 21:00 - INGRESSO CINEMA INTEIRA 1x 36,79 = 36,79 | COMBO PIPOCA E REFRIGERANTE 1x 49,90 = 49,90 - DESCONTO 0,00 - TOTAL 86,69"
+  },
+  {
+    "nota_id": "MOV-2026-0012",
+    "tipo_movimentacao": "entrada",
+    "data_emissao": "2026-12-06T20:35",
+    "estabelecimento": {
+      "nome": "Rendimentos e Freelas",
+      "cnpj": "90.000.000/0008-50",
+      "tipo_canal": "servico"
+    },
+    "categoria_principal": "renda_extra",
+    "forma_pagamento": "transferencia",
+    "itens": [
+      {
+        "codigo": "REC-002",
+        "descricao": "Rendimentos de freela",
+        "categoria_item": "renda_extra",
+        "quantidade": 1,
+        "unidade": "UN",
+        "valor_unitario": 1280.0,
+        "valor_total": 1280.0,
+        "marca": "Rendimentos diversos",
+        "detalhes_produto": "Crédito por serviços freelance."
+      }
+    ],
+    "valor_desconto": 0.0,
+    "valor_total_nota": 1280.0,
+    "texto_ocr_simulado": "COMPROVANTE DE CREDITO - RENDIMENTOS E FREELAS - 06/12/2026 - RENDIMENTOS DE FREELA - TOTAL 1.280,00"
+  }
+]
