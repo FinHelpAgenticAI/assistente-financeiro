@@ -1,6 +1,6 @@
 import re
 import unicodedata
-from typing import List, Literal, Set
+from typing import List, Literal, Match, Pattern, Set
 
 
 GuardRoute = Literal["in_scope", "blocked_sensitive", "off_topic"]
@@ -41,6 +41,30 @@ IN_SCOPE_KEYWORDS: Set[str] = {
     "nota fiscal", "cupom fiscal",
 }
 
+REDACTION_TEXT: str = "[DADO SENSIVEL REMOVIDO]"
+CREDENTIAL_ASSIGNMENT_PATTERN: Pattern[str] = re.compile(
+    r"""(?ix)
+    (["']?\b(?:access[_ -]?token|refresh[_ -]?token|api[_ -]?key|
+    access[_ -]?key|secret[_ -]?key|private[_ -]?key|client[_ -]?secret|
+    bearer|token|senha|password|credential|credencial|chave(?:[_ -]de)?[_ -]?
+    (?:acesso|api|privada))\b["']?\s*(?::|=|\b(?:eh|é|is|was)\b)\s*)
+    (?:"[^"\r\n]*"|'[^'\r\n]*'|[^\s,;]+)
+    """
+)
+CREDENTIAL_VALUE_PATTERNS: List[Pattern[str]] = [
+    re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/-]+=*"),
+    re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b"),
+    re.compile(
+        r"\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|"
+        r"github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|"
+        r"AKIA[A-Z0-9]{16})\b"
+    ),
+]
+PERSONAL_ID_PATTERNS: List[Pattern[str]] = [
+    re.compile(r"(?<!\d)\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?!\d)"),
+    re.compile(r"(?<!\d)\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2}(?!\d)"),
+]
+
 
 def normalize_query(query: str) -> str:
     decomposed_query: str = unicodedata.normalize("NFKD", query.casefold())
@@ -71,3 +95,17 @@ def guard_router(query: str) -> GuardRoute:
     if contains_keyword(normalized_query, IN_SCOPE_KEYWORDS):
         return "in_scope"
     return "off_topic"
+
+
+def redact_credential_assignment(match: Match[str]) -> str:
+    return f'{match.group(1)}"{REDACTION_TEXT}"'
+
+
+def guard_output(output: str) -> str:
+    guarded_output: str = CREDENTIAL_ASSIGNMENT_PATTERN.sub(
+        redact_credential_assignment, output
+    )
+    sensitive_pattern: Pattern[str]
+    for sensitive_pattern in CREDENTIAL_VALUE_PATTERNS + PERSONAL_ID_PATTERNS:
+        guarded_output = sensitive_pattern.sub(REDACTION_TEXT, guarded_output)
+    return guarded_output

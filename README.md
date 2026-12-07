@@ -22,3 +22,9 @@ Considerando que aprendemos na disciplina que devemos partir sempre do menor gra
 Todavia, também compreendemos que essa abordagem, nesse primeiro momento, eleva o consumo de recursos (tokens, CPU) e não corresponde à demanda prevista. É uma possibilidade que pode ser adotada em um contexto em que um usuário efetue a inserção de um grande volume de dados que demandam análise; o que não é o caso, atualmente.
 
 4. Em contrapartida, decidimos utilizar encadeamento, roteamento e ciclo com verificação, pois entendemos que os nós precisam ser devidamente encadeados, antecipados por um nó de classificação de intenção para averiguar o que o usuário de fato quer, entre as possibilidades, e para declinar intenções fora do contexto, bem como para maximizar as chances de satisfação do usuário por meio do redirecionamento para nós já executados por meio do ciclo de verificação.
+
+- Sobre os guardrails:
+
+1. Optamos por restringir tópicos alheios ao escopo do assistente por meio da consulta à palavras e expressões chaves que podem ser ajustadas conforme o uso. Em geral, queremos que o agente responda apenas ao escopo planejado e que ele não retorne dados sensíveis como CPF.
+
+Para atingir esse objetivo, utilizamos a normalização dos textos e regex para identificação de padrões textuais.
