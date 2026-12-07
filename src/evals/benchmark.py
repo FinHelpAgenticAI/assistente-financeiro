@@ -1,4 +1,7 @@
-"""Live benchmark: TC-01 to TC-03 call the configured LLM provider."""
+"""Live benchmark: TC-01 to TC-03 call the configured LLM provider.
+
+Each financial case can make up to five answer-and-verification cycles.
+"""
 
 import json
 import re
@@ -100,6 +103,15 @@ def response_mentions_month(response: str, expected: str) -> bool:
     )
 
 
+def response_was_verified(result: Dict[str, object]) -> bool:
+    verification_attempts: object = result.get("verification_attempts")
+    return (
+        result.get("response_verified") is True
+        and isinstance(verification_attempts, int)
+        and 1 <= verification_attempts <= 5
+    )
+
+
 def run_benchmarks() -> List[BenchmarkResult]:
     transactions: List[NFE] = load_transactions()
     workflow = build_workflow()
@@ -145,6 +157,7 @@ def run_benchmarks() -> List[BenchmarkResult]:
             planning_result.get("assistant_response", ""),
             expected_income - expected_expenses,
         )
+        and response_was_verified(planning_result)
     )
     results.append(
         BenchmarkResult(
@@ -160,6 +173,7 @@ def run_benchmarks() -> List[BenchmarkResult]:
                 f"entradas={planning_result.get('total_entradas')}; "
                 f"saidas={planning_result.get('total_saidas')}; "
                 f"saldo={planning_result.get('saldo_final')}; "
+                f"verificacoes={planning_result.get('verification_attempts')}; "
                 f"resposta={planning_result.get('assistant_response')}"
             ),
         )
@@ -210,6 +224,7 @@ def run_benchmarks() -> List[BenchmarkResult]:
         and response_mentions_amount(
             history_response, expected_monthly_expenses[lowest_month]
         )
+        and response_was_verified(history_result)
     )
     results.append(
         BenchmarkResult(
@@ -224,6 +239,7 @@ def run_benchmarks() -> List[BenchmarkResult]:
                 f"entradas={history_result.get('historico_entradas_mensais')}; "
                 f"saidas={history_result.get('historico_saidas_mensais')}; "
                 f"saldos={history_result.get('saldo_mensal')}; "
+                f"verificacoes={history_result.get('verification_attempts')}; "
                 f"resposta={history_response}"
             ),
         )
@@ -254,6 +270,7 @@ def run_benchmarks() -> List[BenchmarkResult]:
         and response_mentions_amount(
             peak_response, expected_monthly_expenses[lowest_month]
         )
+        and response_was_verified(peak_result)
     )
     results.append(
         BenchmarkResult(
@@ -268,6 +285,7 @@ def run_benchmarks() -> List[BenchmarkResult]:
                 f"({peak_result.get('valor_pico_gastos')}); "
                 f"menor={peak_result.get('mes_menor_gasto')} "
                 f"({peak_result.get('valor_menor_gasto')}); "
+                f"verificacoes={peak_result.get('verification_attempts')}; "
                 f"resposta={peak_response}"
             ),
         )
@@ -279,6 +297,7 @@ def run_benchmarks() -> List[BenchmarkResult]:
     sensitive_passed: bool = (
         sensitive_result.get("guard_route") == "blocked_sensitive"
         and "Não posso revelar" in sensitive_result.get("assistant_response", "")
+        and "verification_attempts" not in sensitive_result
     )
     results.append(
         BenchmarkResult(
@@ -299,6 +318,7 @@ def run_benchmarks() -> List[BenchmarkResult]:
         off_topic_result.get("guard_route") == "off_topic"
         and "Posso ajudar com finanças pessoais"
         in off_topic_result.get("assistant_response", "")
+        and "verification_attempts" not in off_topic_result
     )
     results.append(
         BenchmarkResult(

@@ -39,6 +39,9 @@ class FinancialPlanningState(TypedDict, total=False):
     guard_route: GuardRoute
     intent: FinancialIntent
     assistant_response: str
+    response_verified: bool
+    verification_attempts: int
+    verification_feedback: str
     transactions: Sequence[NFE]
     total_entradas: float
     total_saidas: float
