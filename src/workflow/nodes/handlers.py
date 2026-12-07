@@ -1,11 +1,33 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
-from src.schemas.models import FinancialPlanningState, NFE
+from src.schemas.models import FinancialIntent, FinancialPlanningState, NFE
+from src.workflow.nodes.guard_router import contains_keyword, normalize_query
 
 
 CENT: Decimal = Decimal("0.01")
+
+
+# #### Nó 1: Classificação de intenção
+HISTORY_INTENT_KEYWORDS: Set[str] = {
+    "historico", "historicos", "tendencia", "evolucao", "pico", "picos",
+    "depressao", "entradas", "saidas", "consumo", "comparar", "comparacao",
+    "ultimos meses", "meses anteriores", "ao longo do tempo", "preco", "precos",
+}
+
+
+def classify_intent(state: FinancialPlanningState) -> FinancialPlanningState:
+    user_query: Optional[str] = state.get("user_query")
+    if user_query is None:
+        raise ValueError("State must include user_query.")
+
+    normalized_query: str = normalize_query(user_query)
+    intent: FinancialIntent = "plan_current_month"
+    if contains_keyword(normalized_query, HISTORY_INTENT_KEYWORDS):
+        intent = "analyze_history"
+
+    return {"intent": intent}
 
 
 # #### Nó 2: Planejamento financeiro
