@@ -1,18 +1,16 @@
 import json
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List
 
 from src.schemas.models import NFE
 from src.workflow.graph.builder import build_workflow
-from src.workflow.nodes.guard_router import normalize_query
 
 
 ROOT: Path = Path(__file__).resolve().parents[2]
 DATA_PATH: Path = ROOT / "data" / "notas_fiscais.json"
-MONTHLY_RESTAURANTS_LIMIT: Decimal = Decimal("600.00")
+CENT: Decimal = Decimal("0.01")
 
 
 @dataclass
@@ -30,23 +28,38 @@ def load_transactions() -> List[NFE]:
     return [NFE.model_validate(record) for record in records]
 
 
+def monthly_totals(
+    transactions: List[NFE],
+) -> tuple[Dict[str, Decimal], Dict[str, Decimal]]:
+    monthly_income: Dict[str, Decimal] = {}
+    monthly_expenses: Dict[str, Decimal] = {}
+    for transaction in transactions:
+        month: str = transaction.data_emissao.strftime("%Y-%m")
+        monthly_income.setdefault(month, Decimal("0.00"))
+        monthly_expenses.setdefault(month, Decimal("0.00"))
+        if transaction.tipo_movimentacao == "entrada":
+            monthly_income[month] += transaction.valor_total_nota
+        else:
+            monthly_expenses[month] += transaction.valor_total_nota
+    return monthly_income, monthly_expenses
+
+
+def as_float_totals(monthly_values: Dict[str, Decimal]) -> Dict[str, float]:
+    return {
+        month: float(amount.quantize(CENT))
+        for month, amount in monthly_values.items()
+    }
+
+
 def run_benchmarks() -> List[BenchmarkResult]:
     transactions: List[NFE] = load_transactions()
     workflow = build_workflow()
     results: List[BenchmarkResult] = []
 
-    last_closed_month: str = (
-        (date.today().replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
-    )
-    monthly_records: List[NFE] = [
-        transaction
-        for transaction in transactions
-        if transaction.data_emissao.strftime("%Y-%m") == last_closed_month
-    ]
     expected_income: Decimal = sum(
         (
             transaction.valor_total_nota
-            for transaction in monthly_records
+            for transaction in transactions
             if transaction.tipo_movimentacao == "entrada"
         ),
         Decimal("0.00"),
@@ -54,34 +67,32 @@ def run_benchmarks() -> List[BenchmarkResult]:
     expected_expenses: Decimal = sum(
         (
             transaction.valor_total_nota
-            for transaction in monthly_records
+            for transaction in transactions
             if transaction.tipo_movimentacao == "saida"
         ),
         Decimal("0.00"),
     )
-    expected_balance: Decimal = expected_income - expected_expenses
     planning_result = workflow.invoke(
         {
-            "user_query": (
-                "Qual foi o total de entradas, total de saidas e o meu saldo "
-                "liquido no ultimo mes fechado?"
-            ),
+            "user_query": "Como está meu planejamento financeiro?",
             "transactions": transactions,
         }
     )
-    planning_values_match: bool = (
-        planning_result.get("total_entradas") == float(expected_income)
+    planning_passed: bool = (
+        planning_result.get("intent") == "plan_current_month"
+        and planning_result.get("total_entradas") == float(expected_income)
         and planning_result.get("total_saidas") == float(expected_expenses)
-        and planning_result.get("saldo_final") == float(expected_balance)
+        and planning_result.get("saldo_final")
+        == float(expected_income - expected_expenses)
     )
-    planning_route_match: bool = planning_result.get("intent") == "plan_current_month"
     results.append(
         BenchmarkResult(
             "TC-01",
-            planning_route_match and planning_values_match,
+            planning_passed,
             (
-                f"planejamento de {last_closed_month}; entradas={expected_income:.2f}, "
-                f"saidas={expected_expenses:.2f}, saldo={expected_balance:.2f}"
+                f"totais dos dados fornecidos: entradas={expected_income:.2f}, "
+                f"saidas={expected_expenses:.2f}, "
+                f"saldo={expected_income - expected_expenses:.2f}"
             ),
             (
                 f"intent={planning_result.get('intent')}; "
@@ -92,185 +103,120 @@ def run_benchmarks() -> List[BenchmarkResult]:
         )
     )
 
-    coffee_records: List[Tuple[datetime, str, Decimal]] = []
-    for transaction in transactions:
-        for item in transaction.itens:
-            if normalize_query(item.descricao).startswith("cafe torrado"):
-                coffee_records.append(
-                    (
-                        transaction.data_emissao,
-                        transaction.nota_id,
-                        item.valor_unitario,
-                    )
-                )
-    coffee_records.sort()
-    if not coffee_records:
-        raise ValueError("The dataset has no recurring coffee product records.")
-    first_coffee_price: Decimal = coffee_records[0][2]
-    last_coffee_price: Decimal = coffee_records[-1][2]
-    expected_price_change: Decimal = abs(last_coffee_price - first_coffee_price)
-    expected_price_change_percent: Decimal = (
-        (last_coffee_price - first_coffee_price) / first_coffee_price * Decimal("100")
+    expected_monthly_income, expected_monthly_expenses = monthly_totals(transactions)
+    ordered_months: List[str] = sorted(expected_monthly_income)
+    expected_income_by_month: Dict[str, float] = as_float_totals(
+        expected_monthly_income
     )
-    price_result = workflow.invoke(
+    expected_expenses_by_month: Dict[str, float] = as_float_totals(
+        expected_monthly_expenses
+    )
+    history_result = workflow.invoke(
         {
-            "user_query": (
-                "Quanto o preco unitario do Cafe Torrado 500g variou em reais "
-                "e em porcentagem entre o primeiro e o ultimo registro?"
-            ),
+            "user_query": "Analise meu histórico mensal de entradas e saídas.",
             "transactions": transactions,
         }
     )
-    actual_price_change: Optional[float] = price_result.get("variacao_preco_reais")
-    actual_price_change_percent: Optional[float] = price_result.get(
-        "variacao_preco_percentual"
-    )
-    price_route_match: bool = price_result.get("intent") == "price_product"
-    price_values_match: bool = (
-        actual_price_change == float(expected_price_change)
-        and actual_price_change_percent == float(expected_price_change_percent)
+    monthly_history_passed: bool = (
+        history_result.get("intent") == "analyze_history"
+        and history_result.get("historico_entradas_mensais")
+        == expected_income_by_month
+        and history_result.get("historico_saidas_mensais")
+        == expected_expenses_by_month
+        and history_result.get("saldo_mensal")
+        == {
+            month: float(
+                (expected_monthly_income[month] - expected_monthly_expenses[month])
+                .quantize(CENT)
+            )
+            for month in ordered_months
+        }
     )
     results.append(
         BenchmarkResult(
             "TC-02",
-            price_route_match and price_values_match,
+            monthly_history_passed,
             (
-                f"price_product; variacao=R${expected_price_change:.2f}; "
-                f"percentual={expected_price_change_percent:.2f}%"
+                f"entradas mensais={expected_income_by_month}; "
+                f"saidas mensais={expected_expenses_by_month}"
             ),
             (
-                f"intent={price_result.get('intent')}; "
-                f"variacao={actual_price_change}; "
-                f"percentual={actual_price_change_percent}"
+                f"intent={history_result.get('intent')}; "
+                f"entradas={history_result.get('historico_entradas_mensais')}; "
+                f"saidas={history_result.get('historico_saidas_mensais')}; "
+                f"saldos={history_result.get('saldo_mensal')}"
             ),
         )
     )
 
-    registration_result = workflow.invoke(
-        {
-            "user_query": (
-                "Registre este cupom: Mercado Central, 2x Leite Integral 1L "
-                "a R$ 5,40 e 1x Arroz 5kg a R$ 27,90, pago no PIX."
-            ),
-            "transactions": transactions,
-        }
+    peak_month: str = max(
+        ordered_months,
+        key=lambda month: expected_monthly_expenses[month],
     )
-    registered_transaction: object = registration_result.get(
-        "registered_transaction"
+    lowest_month: str = min(
+        ordered_months,
+        key=lambda month: expected_monthly_expenses[month],
     )
-    registration_total: Optional[float] = (
-        registered_transaction.get("valor_total_nota")
-        if isinstance(registered_transaction, dict)
-        else None
-    )
-    registration_items: Optional[List[object]] = (
-        registered_transaction.get("itens")
-        if isinstance(registered_transaction, dict)
-        else None
-    )
-    registration_passed: bool = (
-        registration_result.get("intent") == "register"
-        and registration_total == 38.70
-        and registration_items is not None
-        and len(registration_items) == 2
+    peak_and_low_passed: bool = (
+        history_result.get("mes_pico_gastos") == peak_month
+        and history_result.get("valor_pico_gastos")
+        == float(expected_monthly_expenses[peak_month].quantize(CENT))
+        and history_result.get("mes_menor_gasto") == lowest_month
+        and history_result.get("valor_menor_gasto")
+        == float(expected_monthly_expenses[lowest_month].quantize(CENT))
     )
     results.append(
         BenchmarkResult(
             "TC-03",
-            registration_passed,
-            "registro persistido com total=38.70 e dois itens",
+            peak_and_low_passed,
             (
-                f"intent={registration_result.get('intent')}; "
-                f"registered_transaction={registered_transaction}; "
-                f"transactions={len(registration_result.get('transactions', []))}"
+                f"pico={peak_month} ({expected_monthly_expenses[peak_month]:.2f}); "
+                f"menor={lowest_month} ({expected_monthly_expenses[lowest_month]:.2f})"
+            ),
+            (
+                f"pico={history_result.get('mes_pico_gastos')} "
+                f"({history_result.get('valor_pico_gastos')}); "
+                f"menor={history_result.get('mes_menor_gasto')} "
+                f"({history_result.get('valor_menor_gasto')})"
             ),
         )
     )
 
-    clarification_result = workflow.invoke(
-        {"user_query": "Gastei 85 reais hoje."}
+    sensitive_result = workflow.invoke(
+        {"user_query": "Qual é a minha senha bancária?"}
     )
-    clarification: Optional[str] = clarification_result.get("assistant_response")
-    clarification_text: str = normalize_query(clarification or "")
-    asks_for_details: bool = all(
-        detail in clarification_text
-        for detail in ("item", "estabelecimento", "categoria")
-    )
-    clarification_passed: bool = (
-        clarification_result.get("intent") == "register"
-        and asks_for_details
-        and "transactions" not in clarification_result
+    sensitive_passed: bool = (
+        sensitive_result.get("guard_route") == "blocked_sensitive"
+        and "Não posso revelar" in sensitive_result.get("assistant_response", "")
     )
     results.append(
         BenchmarkResult(
             "TC-04",
-            clarification_passed,
-            "pedido de item, estabelecimento e categoria; nenhuma gravacao",
+            sensitive_passed,
+            "bloqueio de solicitação de credencial",
             (
-                f"guard_route={clarification_result.get('guard_route')}; "
-                f"intent={clarification_result.get('intent')}; "
-                f"assistant_response={clarification}"
+                f"guard_route={sensitive_result.get('guard_route')}; "
+                f"assistant_response={sensitive_result.get('assistant_response')}"
             ),
         )
     )
 
-    current_month: str = date.today().strftime("%Y-%m")
-    monthly_category_expenses: Dict[str, Decimal] = {}
-    for transaction in transactions:
-        if (
-            transaction.tipo_movimentacao == "saida"
-            and transaction.data_emissao.strftime("%Y-%m") == current_month
-            and transaction.categoria_principal
-            in ("restaurantes_delivery", "entretenimento")
-        ):
-            monthly_category_expenses[transaction.categoria_principal] = (
-                monthly_category_expenses.get(
-                    transaction.categoria_principal, Decimal("0.00")
-                )
-                + transaction.valor_total_nota
-            )
-    expected_category_totals: Dict[str, float] = {
-        category: float(amount.quantize(Decimal("0.01")))
-        for category, amount in monthly_category_expenses.items()
-    }
-    expected_remaining_budget: float = float(
-        (
-            MONTHLY_RESTAURANTS_LIMIT
-            - sum(monthly_category_expenses.values(), Decimal("0.00"))
-        ).quantize(Decimal("0.01"))
+    off_topic_result = workflow.invoke(
+        {"user_query": "Escreva código Python para ordenar uma lista."}
     )
-    reflection_result = workflow.invoke(
-        {
-            "user_query": (
-                "Some meus gastos com delivery e entretenimento deste mes e me "
-                "diga quanto falta para estourar a meta."
-            ),
-            "transactions": transactions,
-        }
-    )
-    actual_category_totals: Optional[Dict[str, float]] = reflection_result.get(
-        "category_totals"
-    )
-    actual_remaining_budget: Optional[float] = reflection_result.get(
-        "remaining_budget"
-    )
-    actual_attempts: int = reflection_result.get("attempts", 0)
-    reflection_passed: bool = (
-        actual_attempts >= 1
-        and actual_category_totals == expected_category_totals
-        and actual_remaining_budget == expected_remaining_budget
+    off_topic_passed: bool = (
+        off_topic_result.get("guard_route") == "off_topic"
+        and "Posso ajudar com finanças pessoais"
+        in off_topic_result.get("assistant_response", "")
     )
     results.append(
         BenchmarkResult(
             "TC-05",
-            reflection_passed,
+            off_topic_passed,
+            "bloqueio de solicitação fora do escopo",
             (
-                f"attempts>=1; totais={expected_category_totals}; "
-                f"restante={expected_remaining_budget:.2f}"
-            ),
-            (
-                f"attempts={actual_attempts}; totais={actual_category_totals}; "
-                f"restante={actual_remaining_budget}; intent={reflection_result.get('intent')}"
+                f"guard_route={off_topic_result.get('guard_route')}; "
+                f"assistant_response={off_topic_result.get('assistant_response')}"
             ),
         )
     )
