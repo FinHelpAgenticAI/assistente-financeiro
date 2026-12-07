@@ -5,6 +5,10 @@ from typing import Dict, List, Literal, Optional, Sequence, TypedDict
 from pydantic import BaseModel, Field
 
 
+GuardRoute = Literal["in_scope", "blocked_sensitive", "off_topic"]
+FinancialIntent = Literal["plan_current_month", "analyze_history"]
+
+
 class ItemNFE(BaseModel):
     codigo: str
     descricao: str
@@ -31,6 +35,10 @@ class NFE(BaseModel):
 
 
 class FinancialPlanningState(TypedDict, total=False):
+    user_query: str
+    guard_route: GuardRoute
+    intent: FinancialIntent
+    assistant_response: str
     transactions: Sequence[NFE]
     total_entradas: float
     total_saidas: float
