@@ -1,9 +1,9 @@
 import re
 import unicodedata
-from typing import List, Literal, Match, Pattern, Set
+from typing import List, Match, Pattern, Set
 
+from src.schemas.models import GuardRoute
 
-GuardRoute = Literal["in_scope", "blocked_sensitive", "off_topic"]
 
 SENSITIVE_KEYWORDS: Set[str] = {
     "token", "tokens", "senha", "senhas", "password", "passwords",
@@ -28,6 +28,10 @@ IN_SCOPE_KEYWORDS: Set[str] = {
     "dinheiro", "money", "orcamento", "budget", "budgeting", "gasto", "gastos",
     "gastar", "spending", "despesa", "despesas", "expense", "expenses",
     "receita", "receitas", "income", "renda", "salario", "salarios", "salary",
+    "entrada", "entradas", "saida", "saidas", "historico", "consumo", "pico",
+    "picos", "depressao", "tendencia", "evolucao", "caro", "cara", "barato",
+    "barata", "subiu", "subiram", "aumentou", "aumentaram", "encareceu",
+    "encareceram",
     "freela", "freelas", "rendimento", "rendimentos", "saldo", "economizar",
     "economia", "poupar", "poupanca", "divida", "dividas", "debt",
     "juros", "credito", "debito", "cartao", "fatura", "boleto", "pix", "banco",
