@@ -1,25 +1,14 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Dict, List, Optional, Sequence, Tuple, TypedDict
+from typing import Dict, List, Optional, Sequence, Tuple
 
-from src.schemas.models import NFE
+from src.schemas.models import FinancialPlanningState, NFE
 
 
 CENT: Decimal = Decimal("0.01")
 
 
-class FinancialPlanningState(TypedDict, total=False):
-    transactions: Sequence[NFE]
-    total_entradas: float
-    total_saidas: float
-    saldo_final: float
-    saldo_inicial_assumido: float
-    risco_divida_superar_saldo: bool
-    data_primeiro_risco: Optional[str]
-    resumo_risco: str
-    dicas_organizacao_financeira: List[str]
-
-
+# #### Nó 2: Planejamento financeiro
 def calculate_financial_totals(
     transactions: Sequence[NFE],
 ) -> Tuple[Decimal, Decimal, Decimal, Optional[datetime]]:

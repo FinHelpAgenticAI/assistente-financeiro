@@ -1,6 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Literal
+from typing import List, Literal, Optional, Sequence, TypedDict
 
 from pydantic import BaseModel, Field
 
@@ -28,3 +28,15 @@ class NFE(BaseModel):
     valor_desconto: Decimal = Field(ge=0)
     valor_total_nota: Decimal = Field(ge=0)
     texto_ocr_simulado: str
+
+
+class FinancialPlanningState(TypedDict, total=False):
+    transactions: Sequence[NFE]
+    total_entradas: float
+    total_saidas: float
+    saldo_final: float
+    saldo_inicial_assumido: float
+    risco_divida_superar_saldo: bool
+    data_primeiro_risco: Optional[str]
+    resumo_risco: str
+    dicas_organizacao_financeira: List[str]
