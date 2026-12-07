@@ -1,4 +1,4 @@
-from typing import Mapping, Optional
+from typing import List, Mapping, Optional
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import BaseMessage
@@ -71,7 +71,51 @@ class LLMAdapter:
     ) -> str:
         prompt_value = prompt.invoke(values)
         response: BaseMessage = self.chat_model.invoke(prompt_value)
-        response_content: object = response.content
-        if not isinstance(response_content, str):
-            raise TypeError("The chat model returned non-text content.")
-        return guard_output(response_content)
+        response_text: str = self.extract_text(response.content)
+        return guard_output(response_text)
+
+    @staticmethod
+    def extract_text(content: object) -> str:
+        if isinstance(content, str):
+            return content
+        if isinstance(content, dict):
+            content = [content]
+        if not isinstance(content, list):
+            raise TypeError("The chat model returned unsupported content.")
+
+        text_blocks: List[str] = []
+        block: object
+        for block in content:
+            if isinstance(block, str):
+                text_blocks.append(block)
+                continue
+            if not isinstance(block, dict):
+                raise TypeError("The chat model returned an unsupported content block.")
+
+            block_type: object = block.get("type")
+            block_text: object = block.get("text")
+            if block_type in ("text", "output_text") or block_type is None:
+                if not isinstance(block_text, str):
+                    raise TypeError(
+                        "The chat model returned a text block without text."
+                    )
+                text_blocks.append(block_text)
+            elif isinstance(block_type, str) and block_type in {
+                "image",
+                "image_url",
+                "input_audio",
+                "output_audio",
+                "audio",
+                "video",
+                "file",
+            }:
+                continue
+            else:
+                raise TypeError(
+                    "The chat model returned an unsupported content block type."
+                )
+
+        response_text: str = "\n".join(text_blocks).strip()
+        if not response_text:
+            raise TypeError("The chat model returned no text content.")
+        return response_text

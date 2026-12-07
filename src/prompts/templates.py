@@ -30,8 +30,9 @@ HISTORY_ANALYSIS_PROMPT: ChatPromptTemplate = ChatPromptTemplate.from_messages(
             "Pedido: {user_query}\n"
             "Histórico mensal calculado: {history_state}\n"
             "Compare entradas e saídas ao longo do tempo. Destaque os meses de "
-            "maior e menor gasto e os meses em que as saídas superaram as entradas. "
-            "Não infira causas que não estejam nos dados.",
+            "maior e menor gasto, informe os valores associados a esses meses e "
+            "aponte os meses em que as saídas superaram as entradas. Preserve "
+            "os valores fornecidos e não infira causas que não estejam nos dados.",
         ),
     ]
 )

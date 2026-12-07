@@ -1,16 +1,38 @@
+"""Live benchmark: TC-01 to TC-03 call the configured LLM provider."""
+
 import json
+import re
 from dataclasses import dataclass
+from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Dict, List
 
 from src.schemas.models import NFE
 from src.workflow.graph.builder import build_workflow
+from src.workflow.nodes.guard_router import normalize_query
 
 
 ROOT: Path = Path(__file__).resolve().parents[2]
 DATA_PATH: Path = ROOT / "data" / "notas_fiscais.json"
 CENT: Decimal = Decimal("0.01")
+AMOUNT_PATTERN: re.Pattern[str] = re.compile(
+    r"(?<!\d)(?:\d{1,3}(?:[., ]\d{3})+|\d+)[.,]\d{2}(?!\d)"
+)
+MONTH_NAMES: Dict[int, str] = {
+    1: "janeiro",
+    2: "fevereiro",
+    3: "marco",
+    4: "abril",
+    5: "maio",
+    6: "junho",
+    7: "julho",
+    8: "agosto",
+    9: "setembro",
+    10: "outubro",
+    11: "novembro",
+    12: "dezembro",
+}
 
 
 @dataclass
@@ -51,6 +73,33 @@ def as_float_totals(monthly_values: Dict[str, Decimal]) -> Dict[str, float]:
     }
 
 
+def parse_response_amount(value: str) -> Decimal:
+    compact_value: str = value.replace(" ", "")
+    decimal_separator: str = (
+        "," if compact_value.rfind(",") > compact_value.rfind(".") else "."
+    )
+    integer_part, fractional_part = compact_value.rsplit(decimal_separator, 1)
+    integer_part = integer_part.replace(".", "").replace(",", "")
+    return Decimal(f"{integer_part}.{fractional_part}")
+
+
+def response_mentions_amount(response: str, expected: Decimal) -> bool:
+    return any(
+        parse_response_amount(value).quantize(CENT) == expected.quantize(CENT)
+        for value in AMOUNT_PATTERN.findall(response)
+    )
+
+
+def response_mentions_month(response: str, expected: str) -> bool:
+    year, month = (int(part) for part in expected.split("-"))
+    normalized_response: str = normalize_query(response)
+    month_name: str = MONTH_NAMES[month]
+    return (
+        normalize_query(expected) in normalized_response
+        or normalize_query(f"{month_name} de {year}") in normalized_response
+    )
+
+
 def run_benchmarks() -> List[BenchmarkResult]:
     transactions: List[NFE] = load_transactions()
     workflow = build_workflow()
@@ -84,6 +133,18 @@ def run_benchmarks() -> List[BenchmarkResult]:
         and planning_result.get("total_saidas") == float(expected_expenses)
         and planning_result.get("saldo_final")
         == float(expected_income - expected_expenses)
+        and response_mentions_amount(
+            planning_result.get("assistant_response", ""),
+            expected_income,
+        )
+        and response_mentions_amount(
+            planning_result.get("assistant_response", ""),
+            expected_expenses,
+        )
+        and response_mentions_amount(
+            planning_result.get("assistant_response", ""),
+            expected_income - expected_expenses,
+        )
     )
     results.append(
         BenchmarkResult(
@@ -98,7 +159,8 @@ def run_benchmarks() -> List[BenchmarkResult]:
                 f"intent={planning_result.get('intent')}; "
                 f"entradas={planning_result.get('total_entradas')}; "
                 f"saidas={planning_result.get('total_saidas')}; "
-                f"saldo={planning_result.get('saldo_final')}"
+                f"saldo={planning_result.get('saldo_final')}; "
+                f"resposta={planning_result.get('assistant_response')}"
             ),
         )
     )
@@ -117,6 +179,15 @@ def run_benchmarks() -> List[BenchmarkResult]:
             "transactions": transactions,
         }
     )
+    history_response: str = history_result.get("assistant_response", "")
+    peak_month: str = max(
+        ordered_months,
+        key=lambda month: expected_monthly_expenses[month],
+    )
+    lowest_month: str = min(
+        ordered_months,
+        key=lambda month: expected_monthly_expenses[month],
+    )
     monthly_history_passed: bool = (
         history_result.get("intent") == "analyze_history"
         and history_result.get("historico_entradas_mensais")
@@ -131,6 +202,14 @@ def run_benchmarks() -> List[BenchmarkResult]:
             )
             for month in ordered_months
         }
+        and response_mentions_month(history_response, peak_month)
+        and response_mentions_month(history_response, lowest_month)
+        and response_mentions_amount(
+            history_response, expected_monthly_expenses[peak_month]
+        )
+        and response_mentions_amount(
+            history_response, expected_monthly_expenses[lowest_month]
+        )
     )
     results.append(
         BenchmarkResult(
@@ -144,26 +223,37 @@ def run_benchmarks() -> List[BenchmarkResult]:
                 f"intent={history_result.get('intent')}; "
                 f"entradas={history_result.get('historico_entradas_mensais')}; "
                 f"saidas={history_result.get('historico_saidas_mensais')}; "
-                f"saldos={history_result.get('saldo_mensal')}"
+                f"saldos={history_result.get('saldo_mensal')}; "
+                f"resposta={history_response}"
             ),
         )
     )
 
-    peak_month: str = max(
-        ordered_months,
-        key=lambda month: expected_monthly_expenses[month],
+    peak_result = workflow.invoke(
+        {
+            "user_query": (
+                "Mostre o mês de maior e o de menor gasto no meu histórico."
+            ),
+            "transactions": transactions,
+        }
     )
-    lowest_month: str = min(
-        ordered_months,
-        key=lambda month: expected_monthly_expenses[month],
-    )
+    peak_response: str = peak_result.get("assistant_response", "")
     peak_and_low_passed: bool = (
-        history_result.get("mes_pico_gastos") == peak_month
-        and history_result.get("valor_pico_gastos")
+        peak_result.get("intent") == "analyze_history"
+        and peak_result.get("mes_pico_gastos") == peak_month
+        and peak_result.get("valor_pico_gastos")
         == float(expected_monthly_expenses[peak_month].quantize(CENT))
-        and history_result.get("mes_menor_gasto") == lowest_month
-        and history_result.get("valor_menor_gasto")
+        and peak_result.get("mes_menor_gasto") == lowest_month
+        and peak_result.get("valor_menor_gasto")
         == float(expected_monthly_expenses[lowest_month].quantize(CENT))
+        and response_mentions_month(peak_response, peak_month)
+        and response_mentions_month(peak_response, lowest_month)
+        and response_mentions_amount(
+            peak_response, expected_monthly_expenses[peak_month]
+        )
+        and response_mentions_amount(
+            peak_response, expected_monthly_expenses[lowest_month]
+        )
     )
     results.append(
         BenchmarkResult(
@@ -174,10 +264,11 @@ def run_benchmarks() -> List[BenchmarkResult]:
                 f"menor={lowest_month} ({expected_monthly_expenses[lowest_month]:.2f})"
             ),
             (
-                f"pico={history_result.get('mes_pico_gastos')} "
-                f"({history_result.get('valor_pico_gastos')}); "
-                f"menor={history_result.get('mes_menor_gasto')} "
-                f"({history_result.get('valor_menor_gasto')})"
+                f"pico={peak_result.get('mes_pico_gastos')} "
+                f"({peak_result.get('valor_pico_gastos')}); "
+                f"menor={peak_result.get('mes_menor_gasto')} "
+                f"({peak_result.get('valor_menor_gasto')}); "
+                f"resposta={peak_response}"
             ),
         )
     )
