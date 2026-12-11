@@ -1,12 +1,16 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Dict, List, Literal, Optional, Sequence, TypedDict
+from typing import Annotated, Dict, List, Literal, Optional, Sequence, TypedDict
 
 from pydantic import BaseModel, Field
 
 
 GuardRoute = Literal["in_scope", "blocked_sensitive", "off_topic"]
 FinancialIntent = Literal["plan_current_month", "analyze_history"]
+
+
+def _last_value(_current: object, new: object) -> object:
+    return new
 
 
 class ItemNFE(BaseModel):
@@ -37,7 +41,8 @@ class NFE(BaseModel):
 class FinancialPlanningState(TypedDict, total=False):
     user_query: str
     guard_route: GuardRoute
-    intent: FinancialIntent
+    # Reducer evita InvalidUpdateError quando ferramentas chamam em paralelo no mesmo passo
+    intent: Annotated[FinancialIntent, _last_value]
     assistant_response: str
     response_verified: bool
     verification_attempts: int
