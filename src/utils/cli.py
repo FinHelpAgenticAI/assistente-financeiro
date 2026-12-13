@@ -62,5 +62,5 @@ def ask(graph, question: str, transactions: List[NFE], details: bool) -> None:
         print(f"intenção: {result.get('intent')}")
         if "verification_attempts" in result:
             print(f"verificações: {result.get('verification_attempts')}")
-        if "messages" in result:
+        if result.get("messages"):
             print(f"ferramentas: {', '.join(tools_called(result)) or 'nenhuma'}")
