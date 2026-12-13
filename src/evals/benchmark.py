@@ -3,21 +3,17 @@
 Each financial case can make up to five answer-and-verification cycles.
 """
 
-import json
 import re
 from dataclasses import dataclass
-from datetime import datetime
 from decimal import Decimal
-from pathlib import Path
 from typing import Dict, List
 
+from src.architectures.workflow import build_workflow
+from src.data import load_transactions
+from src.guardrails import normalize_query
 from src.schemas.models import NFE
-from src.workflow.graph.builder import build_workflow
-from src.workflow.nodes.guard_router import normalize_query
 
 
-ROOT: Path = Path(__file__).resolve().parents[2]
-DATA_PATH: Path = ROOT / "data" / "notas_fiscais.json"
 CENT: Decimal = Decimal("0.01")
 AMOUNT_PATTERN: re.Pattern[str] = re.compile(
     r"(?<!\d)(?:\d{1,3}(?:[., ]\d{3})+|\d+)[.,]\d{2}(?!\d)"
@@ -44,13 +40,6 @@ class BenchmarkResult:
     passed: bool
     expected: str
     actual: str
-
-
-def load_transactions() -> List[NFE]:
-    records: List[Dict[str, object]] = json.loads(
-        DATA_PATH.read_text(encoding="utf-8")
-    )
-    return [NFE.model_validate(record) for record in records]
 
 
 def monthly_totals(
