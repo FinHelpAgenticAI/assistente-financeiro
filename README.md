@@ -15,6 +15,52 @@ Assistente de finanças pessoais que responde perguntas sobre as notas fiscais d
 | `src/adapters/llm_adapter.py` e `src/config.py` | criação do modelo a partir do `.env`; as credenciais do provedor são obrigatórias |
 | `src/app.py` e `src/utils/` | linha de comando; a docstring de `src/app.py` traz exemplos de uso pela linha de comando e em código |
 | `src/evals/benchmark.py` | casos de avaliação TC-01 a TC-05 |
+| `src/architectures/registry.py` | registro das três arquiteturas, usado pela linha de comando e pela API |
+| `src/api/` | API web (FastAPI): `main.py` (rotas), `service.py` (chama os grafos), `schemas.py` (contratos) |
+| `frontend/` | interface web (React + Vite + TypeScript) |
+
+## Aplicação web
+
+### Escolha da arquitetura
+
+Há **um só endpoint de chat** para as três arquiteturas. O campo opcional `arquitetura` escolhe qual responde (`workflow`, `agente` ou `multiagente`). Sem esse campo, vale a variável de ambiente `ARQUITETURA_PADRAO`, que deve apontar para a arquitetura vencedora do benchmark comparativo. Enquanto o benchmark não roda, o padrão é `workflow`. Na interface, a opção "Padrão" não envia o campo, e as outras forçam uma arquitetura, o que permite comparar as três ao vivo.
+
+| Rota | Uso |
+|---|---|
+| `POST /api/chat` | `{"mensagem": "...", "thread_id": "...", "arquitetura": "agente"}` → resposta, arquitetura usada, guardrail, intenção, ferramentas do turno, verificações (workflow) e latência |
+| `GET /api/arquiteturas` | arquiteturas disponíveis e a padrão |
+| `GET /api/health` | verificação de saúde para o provedor de deploy |
+
+- **Memória.** Agente e multiagente lembram a conversa por `thread_id`, com um checkpointer em memória (as conversas se perdem quando o servidor reinicia). O workflow não aceita checkpointer e responde cada pergunta isoladamente. Uma conversa fica presa à arquitetura em que começou, porque os estados dos grafos são diferentes.
+- **Segurança da API.**
+  - A mensagem tem limite de 1000 caracteres, e o `thread_id` tem formato validado.
+  - Um limite por IP (`LIMITE_REQUISICOES_CHAT`, padrão `20/minute`) protege contra abuso, já que cada pergunta gasta tokens.
+  - Erros internos chegam ao cliente como mensagem genérica, e os detalhes ficam só no log do servidor.
+  - As credenciais vêm só do ambiente. Se faltarem, a API sobe mesmo assim e o chat responde 503 com o nome da variável ausente.
+
+### Como rodar
+
+Em desenvolvimento (Python 3.14 com [uv](https://docs.astral.sh/uv/) e Node 22 ou mais recente com [nvm](https://github.com/nvm-sh/nvm)):
+
+```bash
+uv venv --python 3.14 && uv pip install -r requirements.txt
+cp .env.example .env                                  # preencha as credenciais do provedor
+uv run uvicorn src.api.main:app --reload              # API em http://localhost:8000
+uv run python -m pytest tests -q                      # testes
+
+cd frontend && nvm use node && npm ci && npm run dev  # interface em http://localhost:5173 (o Vite repassa /api para a porta 8000)
+```
+
+Com Docker (o mesmo container do deploy):
+
+```bash
+docker build -t assistente-financeiro .
+docker run --rm -p 8000:8000 --env-file .env assistente-financeiro                  # aplicação em http://localhost:8000
+docker run --rm assistente-financeiro python -m pytest tests -q                     # testes
+docker run --rm --env-file .env assistente-financeiro python -m src.evals.benchmark # benchmark
+```
+
+No deploy, configure as variáveis do `.env.example` no painel do provedor. O container usa a porta da variável `PORT`, quando o provedor a define.
 
 # Rascunho de justificativas
 
