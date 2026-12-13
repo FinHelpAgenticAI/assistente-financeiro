@@ -5,8 +5,8 @@ from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 
 from src.adapters.llm_adapter import LLMAdapter
-from src.agents.single_agent import build_single_agent
-from src.services.finance_tools import consultar_gastos, variacao_preco_item
+from src.architectures.single_agent import build_single_agent
+from src.services.finance import item_price_variation, query_expenses
 from tests.test_workflow_verification import sample_transactions
 
 
@@ -54,13 +54,13 @@ class SingleAgentTests(unittest.TestCase):
 
 class FinanceToolsTests(unittest.TestCase):
     def test_consultar_gastos_filters_expenses(self) -> None:
-        result = consultar_gastos(sample_transactions(), categoria="alimentacao")
+        result = query_expenses(sample_transactions(), category="alimentacao")
         self.assertEqual(result["quantidade_notas"], 1)
         self.assertEqual(result["total_gasto"], 20.0)
         self.assertNotIn("cnpj", str(result).lower())
 
     def test_variacao_preco_item_not_found_lists_items(self) -> None:
-        result = variacao_preco_item(sample_transactions(), "arroz")
+        result = item_price_variation(sample_transactions(), "arroz")
         self.assertFalse(result["encontrado"])
 
 

@@ -5,7 +5,7 @@ from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, BaseMessage
 
 from src.adapters.llm_adapter import LLMAdapter
-from src.agents.multi_agent import build_multi_agent
+from src.architectures.multi_agent import build_multi_agent
 from tests.test_workflow_verification import sample_transactions
 
 

@@ -5,7 +5,7 @@ from langchain_core.language_models.fake_chat_models import FakeListChatModel
 
 from src.adapters.llm_adapter import LLMAdapter
 from src.schemas.models import NFE
-from src.workflow.graph.builder import build_workflow
+from src.architectures.workflow import build_workflow
 
 
 def sample_transactions() -> List[NFE]:
