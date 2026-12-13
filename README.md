@@ -1,3 +1,7 @@
+# Assistente financeiro
+
+Assistente de finanças pessoais que responde perguntas sobre as notas fiscais de `data/notas_fiscais.json`, em três arquiteturas: workflow, agente único e sistema multiagente.
+
 # Rascunho de justificativas
 
 ## Dados gerados artificialmente
