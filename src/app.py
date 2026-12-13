@@ -6,6 +6,34 @@ Uso:
     python -m src.app --arquitetura multiagente      # modo interativo
 
 As credenciais do modelo vêm do ambiente ou do arquivo .env (veja .env.example).
+
+Uso em código (base para outras interfaces, como uma aplicação web):
+
+    from src.architectures.multi_agent import build_multi_agent
+    from src.architectures.single_agent import build_single_agent
+    from src.architectures.workflow import build_workflow
+    from src.data import load_transactions
+
+    # Monte cada grafo uma vez (ex.: ao iniciar o servidor) e reutilize em todas as requisições.
+    # Sem credenciais no ambiente ou no .env, a montagem falha com ValidationError (subclasse de ValueError).
+    workflow = build_workflow()
+    agent = build_single_agent()
+    multi_agent = build_multi_agent()
+
+    # "transactions" é opcional: sem ele, o grafo carrega data/notas_fiscais.json.
+    transactions = load_transactions()
+    result = agent.invoke({"user_query": "Quanto gastei com alimentação?", "transactions": transactions})
+    result["assistant_response"]  # resposta final, já sem dados sensíveis
+    result["guard_route"]         # "in_scope", "blocked_sensitive" ou "off_topic"
+
+    # Conversa com memória: agente e multiagente aceitam checkpointer; o workflow ainda não.
+    from langgraph.checkpoint.memory import InMemorySaver
+    agent = build_single_agent(checkpointer=InMemorySaver())
+    config = {"configurable": {"thread_id": "id-da-conversa"}}
+    agent.invoke({"user_query": "Como está meu planejamento financeiro?"}, config)
+    agent.invoke({"user_query": "E o meu histórico mensal?"}, config)
+
+    # Outro modelo (ex.: testes): build_workflow(adapter=LLMAdapter(settings=..., chat_model=...))
 """
 
 import sys
