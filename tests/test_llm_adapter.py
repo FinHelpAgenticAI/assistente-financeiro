@@ -25,11 +25,11 @@ class LLMAdapterContentTests(unittest.TestCase):
         )
 
     def test_rejects_content_without_text(self) -> None:
-        with self.assertRaisesRegex(TypeError, "no text content"):
+        with self.assertRaisesRegex(TypeError, "não retornou conteúdo de texto"):
             LLMAdapter.extract_text([{"type": "image", "data": "image payload"}])
 
     def test_rejects_unknown_content_blocks(self) -> None:
-        with self.assertRaisesRegex(TypeError, "unsupported content block type"):
+        with self.assertRaisesRegex(TypeError, "tipo de bloco de conteúdo não suportado"):
             LLMAdapter.extract_text([{"type": "tool_use", "name": "lookup"}])
 
 

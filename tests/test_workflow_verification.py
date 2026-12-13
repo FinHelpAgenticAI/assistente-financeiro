@@ -4,8 +4,14 @@ from typing import List
 from langchain_core.language_models.fake_chat_models import FakeListChatModel
 
 from src.adapters.llm_adapter import LLMAdapter
+from src.config import Settings
 from src.schemas.models import NFE
-from src.workflow.graph.builder import build_workflow
+from src.architectures.workflow import build_workflow
+
+
+def stub_settings() -> Settings:
+    """Credenciais fictícias: são obrigatórias mesmo com modelo falso, e não se lê o .env."""
+    return Settings(_env_file=None, llm_provider="google_genai", google_api_key="chave-de-teste", google_model="modelo-de-teste")
 
 
 def sample_transactions() -> List[NFE]:
@@ -43,28 +49,16 @@ def sample_transactions() -> List[NFE]:
 
 class WorkflowVerificationTests(unittest.TestCase):
     def invoke_with_responses(self, responses: List[str]) -> dict[str, object]:
-        adapter = LLMAdapter(chat_model=FakeListChatModel(responses=responses))
+        adapter = LLMAdapter(settings=stub_settings(), chat_model=FakeListChatModel(responses=responses))
         workflow = build_workflow(adapter=adapter)
-        return workflow.invoke(
-            {
-                "user_query": "Faça meu planejamento financeiro.",
-                "transactions": sample_transactions(),
-            }
-        )
+        return workflow.invoke({"user_query": "Faça meu planejamento financeiro.", "transactions": sample_transactions()})
 
     def test_failed_verification_retries_response_generation(self) -> None:
         result = self.invoke_with_responses(
             [
                 "Seu saldo é positivo.",
-                (
-                    '{"satisfied": false, '
-                    '"feedback": "Informe entradas, saídas e saldo exatos."}'
-                ),
-                (
-                    "Entradas R$ 100,00; saídas R$ 20,00; "
-                    "saldo R$ 80,00. Separe uma reserva. Revise gastos. "
-                    "Programe contas."
-                ),
+                '{"satisfied": false, "feedback": "Informe entradas, saídas e saldo exatos."}',
+                "Entradas R$ 100,00; saídas R$ 20,00; saldo R$ 80,00. Separe uma reserva. Revise gastos. Programe contas.",
                 '{"satisfied": true, "feedback": ""}',
             ]
         )
@@ -76,12 +70,7 @@ class WorkflowVerificationTests(unittest.TestCase):
     def test_stops_after_five_failed_verifications(self) -> None:
         responses: List[str] = []
         for _ in range(5):
-            responses.extend(
-                [
-                    "Resposta candidata.",
-                    '{"satisfied": false, "feedback": "Inclua os totais."}',
-                ]
-            )
+            responses.extend(["Resposta candidata.", '{"satisfied": false, "feedback": "Inclua os totais."}'])
 
         result = self.invoke_with_responses(responses)
 

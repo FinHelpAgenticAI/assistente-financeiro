@@ -1,8 +1,11 @@
+"""Guardrails de entrada e de saída compartilhados pelas três arquiteturas."""
+
 import re
 import unicodedata
 from typing import List, Match, Pattern, Set
 
-from src.schemas.models import GuardRoute
+from src.schemas.models import FinancialPlanningState, GuardRoute
+from src.utils.messages import extract_text
 
 
 SENSITIVE_KEYWORDS: Set[str] = {
@@ -76,27 +79,23 @@ PERSONAL_ID_PATTERNS: List[Pattern[str]] = [
 
 
 def normalize_query(query: str) -> str:
-    decomposed_query: str = unicodedata.normalize("NFKD", query.casefold())
-    normalized_characters: List[str] = []
-    character: str
-    for character in decomposed_query:
-        if not unicodedata.combining(character):
-            normalized_characters.append(character)
-    return re.sub(r"[^a-z0-9]+", " ", "".join(normalized_characters)).strip()
+    """Minúsculas, sem acentos e sem pontuação, para comparar palavras-chave."""
+    decomposed = unicodedata.normalize("NFKD", query.casefold())
+    without_accents = "".join(c for c in decomposed if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", " ", without_accents).strip()
 
 
 def contains_keyword(query: str, keywords: Set[str]) -> bool:
-    query_words: Set[str] = set(query.split())
-    padded_query: str = f" {query} "
-    keyword: str
-    for keyword in keywords:
-        if keyword in query_words or f" {keyword} " in padded_query:
-            return True
-    return False
+    query_words = set(query.split())
+    padded_query = f" {query} "
+    return any(
+        keyword in query_words or f" {keyword} " in padded_query
+        for keyword in keywords
+    )
 
 
 def guard_router(query: str) -> GuardRoute:
-    normalized_query: str = normalize_query(query)
+    normalized_query = normalize_query(query)
     if contains_keyword(normalized_query, SENSITIVE_KEYWORDS):
         return "blocked_sensitive"
     if contains_keyword(normalized_query, PROGRAMMING_KEYWORDS):
@@ -111,10 +110,51 @@ def redact_credential_assignment(match: Match[str]) -> str:
 
 
 def guard_output(output: str) -> str:
-    guarded_output: str = CREDENTIAL_ASSIGNMENT_PATTERN.sub(
+    guarded_output = CREDENTIAL_ASSIGNMENT_PATTERN.sub(
         redact_credential_assignment, output
     )
-    sensitive_pattern: Pattern[str]
     for sensitive_pattern in CREDENTIAL_VALUE_PATTERNS + PERSONAL_ID_PATTERNS:
         guarded_output = sensitive_pattern.sub(REDACTION_TEXT, guarded_output)
     return guarded_output
+
+
+# Nós de grafo comuns às três arquiteturas
+GUARDED_RESPONSES: dict[GuardRoute, str] = {
+    "blocked_sensitive": (
+        "Não posso revelar ou reproduzir tokens, chaves de acesso, CPF "
+        "ou outras credenciais e informações sensíveis."
+    ),
+    "off_topic": (
+        "Posso ajudar com finanças pessoais, mas não com "
+        "esse assunto."
+    ),
+}
+
+
+def apply_input_guard(state: FinancialPlanningState) -> FinancialPlanningState:
+    user_query = state.get("user_query")
+    if user_query is None:
+        raise ValueError("O estado deve conter user_query.")
+    return {"guard_route": guard_router(user_query)}
+
+
+def route_after_guard(state: FinancialPlanningState) -> GuardRoute:
+    guard_route = state.get("guard_route")
+    if guard_route is None:
+        raise ValueError("O guardrail de entrada deve rodar antes do roteamento.")
+    return guard_route
+
+
+def respond_to_guarded_request(
+    state: FinancialPlanningState,
+) -> FinancialPlanningState:
+    response = GUARDED_RESPONSES.get(state.get("guard_route"))
+    if response is None:
+        raise ValueError("A resposta de bloqueio exige uma rota bloqueada pelo guardrail.")
+    return {"assistant_response": response}
+
+
+def apply_output_guard(state: FinancialPlanningState) -> FinancialPlanningState:
+    """Limpa a última resposta do modelo e a grava como resposta final (agentes)."""
+    text = extract_text(state["messages"][-1].content)
+    return {"assistant_response": guard_output(text)}

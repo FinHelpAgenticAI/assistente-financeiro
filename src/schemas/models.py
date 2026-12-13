@@ -2,11 +2,13 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Annotated, Dict, List, Literal, Optional, Sequence, TypedDict
 
+from langchain_core.messages import AnyMessage
+from langgraph.graph.message import add_messages
 from pydantic import BaseModel, Field
 
 
 GuardRoute = Literal["in_scope", "blocked_sensitive", "off_topic"]
-FinancialIntent = Literal["plan_current_month", "analyze_history"]
+FinancialIntent = Literal["plan_current_month", "analyze_history", "query_spending", "price_variation"]
 
 
 def _last_value(_current: object, new: object) -> object:
@@ -40,6 +42,7 @@ class NFE(BaseModel):
 
 class FinancialPlanningState(TypedDict, total=False):
     user_query: str
+    messages: Annotated[List[AnyMessage], add_messages]
     guard_route: GuardRoute
     # Reducer evita InvalidUpdateError quando ferramentas chamam em paralelo no mesmo passo
     intent: Annotated[FinancialIntent, _last_value]
@@ -65,3 +68,8 @@ class FinancialPlanningState(TypedDict, total=False):
     valor_menor_gasto: float
     meses_saidas_superam_entradas: List[str]
     resumo_historico: str
+    # Workflow: filtros extraídos da pergunta (categoria, mes, estabelecimento) para consultar_gastos
+    filtros_gastos: Dict[str, Optional[str]]
+    # Workflow: resultados de consultar_gastos e variacao_preco_item (incluem os filtros/item usados)
+    resultado_consulta_gastos: Dict[str, object]
+    resultado_variacao_preco: Dict[str, object]

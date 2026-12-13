@@ -2,6 +2,20 @@
 
 Assistente de finanças pessoais que responde perguntas sobre as notas fiscais de `data/notas_fiscais.json`, em três arquiteturas: workflow, agente único e sistema multiagente.
 
+## Estrutura do código
+
+| Caminho | Conteúdo |
+|---|---|
+| `src/architectures/` | as três arquiteturas: `workflow.py` (`build_workflow`), `single_agent.py` (`build_single_agent`) e `multi_agent.py` (`build_multi_agent`) |
+| `src/guardrails.py` | guardrails de entrada e de saída, compartilhados pelas três arquiteturas |
+| `src/services/finance.py` | cálculos financeiros, sem dependência de LangGraph |
+| `src/services/finance_tools.py` | as quatro ferramentas, que expõem os cálculos aos modelos |
+| `src/schemas/models.py` | modelos das notas fiscais (`NFE`) e o estado comum às três arquiteturas (`FinancialPlanningState`) |
+| `src/data.py` | carregamento de `data/notas_fiscais.json` |
+| `src/adapters/llm_adapter.py` e `src/config.py` | criação do modelo a partir do `.env`; as credenciais do provedor são obrigatórias |
+| `src/app.py` e `src/utils/` | linha de comando; a docstring de `src/app.py` traz exemplos de uso pela linha de comando e em código |
+| `src/evals/benchmark.py` | casos de avaliação TC-01 a TC-05 |
+
 # Rascunho de justificativas
 
 ## Dados gerados artificialmente
@@ -46,12 +60,13 @@ START -> input_guard -+-(bloqueado)-> guarded_response -> END
                                           agent -(sem tool_calls)-> output_guard -> END
 ```
 
-O código fica em `src/agents/single_agent.py` e as ferramentas em `src/services/finance_tools.py`.
+O código fica em `src/architectures/single_agent.py` e as ferramentas em `src/services/finance_tools.py`.
 
 - **O que muda em relação ao workflow.** No workflow, a rota é decidida por palavras-chave e cobre duas intenções fixas. No agente, um só modelo recebe as quatro ferramentas e decide quais chamar, em que ordem e quantas vezes. Um pedido como "quanto gastei com delivery em outubro e o arroz ficou mais caro?" usa duas ferramentas na mesma resposta, o que o roteamento fixo não faz.
-- **Guardrails iguais aos do workflow.** O `input_guard` e o `output_guard` são os mesmos nós e as mesmas funções de `guard_router.py`. Assim, a comparação entre as arquiteturas isola só a parte do meio, que é quem decide o que fazer.
+- **Guardrails iguais aos do workflow.** O `input_guard` e o `output_guard` são os mesmos nós e as mesmas funções de `src/guardrails.py`. Assim, a comparação entre as arquiteturas isola só a parte do meio, que é quem decide o que fazer.
 - **As contas ficam em código, não no modelo.** As ferramentas recebem as notas por `InjectedState`, de modo que o modelo nunca lê a lista de transações. Ele escolhe a ferramenta e os filtros, e o cálculo é determinístico. Isso tem três efeitos: gasta menos tokens, impede o modelo de errar soma, e deixa fora do contexto o CNPJ e o texto do cupom (OCR), o que reduz a superfície para prompt injection e vazamento de dados.
-- **Os resultados das ferramentas vão para o estado** com as mesmas chaves do workflow (`total_entradas`, `mes_pico_gastos` etc.). Por isso o mesmo benchmark avalia as duas arquiteturas. O campo `intent` registra qual ferramenta o agente escolheu, no lugar do classificador do workflow.
+- **Os resultados de `calcular_planejamento_financeiro` e `analisar_historico_mensal` vão para o estado** com as mesmas chaves do workflow (`total_entradas`, `mes_pico_gastos` etc.). `consultar_gastos` e `variacao_preco_item` devolvem o resultado só ao modelo. Por isso o mesmo benchmark avalia as duas arquiteturas. O campo `intent` registra qual ferramenta o agente escolheu, no lugar do classificador do workflow.
+- **Limitação conhecida.** Se o modelo chamar `calcular_planejamento_financeiro` ou `analisar_historico_mensal` duas vezes no mesmo passo (em paralelo), o LangGraph recusa as duas gravações na mesma chave do estado com `InvalidUpdateError`. O mesmo vale para o multiagente.
 - **Há um limite de 6 rodadas** de modelo e ferramentas por pergunta. Depois disso, o modelo responde sem ferramentas, o que impede um laço de chamadas.
 - **Não usamos `create_agent`** porque precisávamos dos guardrails como nós do grafo e dos fatos das ferramentas gravados no estado. Com o grafo montado à mão, as duas coisas ficam explícitas.
 - **Não há ciclo de verificação.** O agente já responde com números que vêm das ferramentas, e uma verificação dobraria as chamadas ao modelo. A comparação de taxa de acerto e de tokens com o workflow, que tem verificação, mostra se esse ciclo compensa.
@@ -60,8 +75,8 @@ O código fica em `src/agents/single_agent.py` e as ferramentas em `src/services
 
 | Ferramenta | O que faz |
 |---|---|
-| `calcular_planejamento_financeiro` | Totais de entradas, de saídas e saldo, e alerta se o saldo acumulado ficou negativo (nó `perform_financial_planning` do workflow). |
-| `analisar_historico_mensal` | Entradas, saídas e saldo por mês, meses de maior e de menor gasto e meses em que as saídas superaram as entradas (nó `analyze_income_expense_history`). |
+| `calcular_planejamento_financeiro` | Totais de entradas, de saídas e saldo, e alerta se o saldo acumulado ficou negativo (função `perform_financial_planning`, a mesma que o nó `financial_planning` do workflow usa). |
+| `analisar_historico_mensal` | Entradas, saídas e saldo por mês, meses de maior e de menor gasto e meses em que as saídas superaram as entradas (função `analyze_income_expense_history`, a mesma do nó `history_analysis` do workflow). |
 | `consultar_gastos` | Soma dos gastos com filtro opcional por categoria, mês e estabelecimento, total por categoria e as maiores notas, sem CNPJ. |
 | `variacao_preco_item` | Primeiro, último, menor e maior preço unitário de um produto ao longo das compras, e a variação percentual. |
 
@@ -86,7 +101,7 @@ START -> input_guard -+-(bloqueado/off_topic)-> guarded_response -> END
                                                 supervisor -(sem tool_calls)-> output_guard -> END
 ```
 
-O código fica em `src/agents/multi_agent.py` (`build_multi_agent`), reaproveitando os mesmos guardrails (`apply_input_guard`, `route_after_guard`, `respond_to_guarded_request`, `guard_output`), o mesmo `LLMAdapter`, `load_transactions`, `MAX_TOOL_ROUNDS = 6` e exatamente as mesmas quatro ferramentas de `src/services/finance_tools.py` para manter a comparação justa entre as três arquiteturas.
+O código fica em `src/architectures/multi_agent.py` (`build_multi_agent`), reaproveitando os mesmos guardrails (`apply_input_guard`, `route_after_guard`, `respond_to_guarded_request`, `apply_output_guard`), o mesmo `LLMAdapter`, `load_transactions`, `MAX_TOOL_ROUNDS = 6` e exatamente as mesmas quatro ferramentas de `src/services/finance_tools.py` para manter a comparação justa entre as três arquiteturas.
 
 ### Divisão em dois especialistas (Supervisor com Subagentes como Ferramentas)
 
