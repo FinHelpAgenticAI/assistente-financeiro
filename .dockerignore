@@ -11,3 +11,5 @@ __pycache__/
 .pytest_cache/
 Dockerfile
 .dockerignore
+frontend/node_modules/
+frontend/dist/

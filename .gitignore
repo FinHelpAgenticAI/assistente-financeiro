@@ -5,3 +5,7 @@ __pycache__/
 venv/
 data/*.db
 data/*.sqlite
+
+# Frontend
+frontend/node_modules/
+frontend/dist/

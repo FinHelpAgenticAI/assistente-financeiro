@@ -8,6 +8,8 @@ from pydantic import BaseModel, Field
 
 
 GuardRoute = Literal["in_scope", "blocked_sensitive", "off_topic"]
+# Arquiteturas comparadas no projeto (nomes usados na CLI e na API)
+Architecture = Literal["workflow", "agente", "multiagente"]
 FinancialIntent = Literal["plan_current_month", "analyze_history", "query_spending", "price_variation"]
 
 

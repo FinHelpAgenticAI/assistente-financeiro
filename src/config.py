@@ -4,6 +4,8 @@ from typing import Dict, Literal, Optional, Tuple
 from pydantic import AnyHttpUrl, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from src.schemas.models import Architecture
+
 LLMProvider = Literal["openai_compatible", "google_genai"]
 
 # Credenciais exigidas por provedor
@@ -35,3 +37,23 @@ class Settings(BaseSettings):
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     return Settings()
+
+
+class AppSettings(BaseSettings):
+    """Configuração da aplicação web, separada das credenciais do modelo.
+
+    Fica fora de Settings para que a API suba e informe a arquitetura padrão
+    mesmo quando faltam credenciais (o erro aparece só na hora de responder).
+    """
+
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    # Arquitetura usada quando a requisição não escolhe uma: deve ser a vencedora do benchmark
+    arquitetura_padrao: Architecture = "workflow"
+    # Limite de requisições de chat por IP (sintaxe do slowapi), já que cada uma gasta tokens
+    limite_requisicoes_chat: str = "20/minute"
+
+
+@lru_cache(maxsize=1)
+def get_app_settings() -> AppSettings:
+    return AppSettings()

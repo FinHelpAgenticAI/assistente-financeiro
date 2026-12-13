@@ -1,21 +1,13 @@
 """Funções de apoio à linha de comando (src/app.py)."""
 
 import argparse
-from typing import Callable, Dict, List, Optional
+from typing import Dict, List, Optional
 
 from langchain_core.messages import AIMessage
 from pydantic import ValidationError
 
-from src.architectures.multi_agent import build_multi_agent
-from src.architectures.single_agent import build_single_agent
-from src.architectures.workflow import build_workflow
+from src.architectures.registry import ARCHITECTURES
 from src.schemas.models import NFE
-
-ARCHITECTURES: Dict[str, Callable[[], object]] = {
-    "workflow": build_workflow,
-    "agente": build_single_agent,
-    "multiagente": build_multi_agent,
-}
 
 
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
