@@ -2,6 +2,8 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Annotated, Dict, List, Literal, Optional, Sequence, TypedDict
 
+from langchain_core.messages import AnyMessage
+from langgraph.graph.message import add_messages
 from pydantic import BaseModel, Field
 
 
@@ -40,6 +42,7 @@ class NFE(BaseModel):
 
 class FinancialPlanningState(TypedDict, total=False):
     user_query: str
+    messages: Annotated[List[AnyMessage], add_messages]
     guard_route: GuardRoute
     # Reducer evita InvalidUpdateError quando ferramentas chamam em paralelo no mesmo passo
     intent: Annotated[FinancialIntent, _last_value]
