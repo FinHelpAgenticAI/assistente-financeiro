@@ -12,64 +12,25 @@ from src.utils.messages import extract_text
 
 
 class LLMAdapter:
-    def __init__(
-        self,
-        settings: Optional[Settings] = None,
-        chat_model: Optional[BaseChatModel] = None,
-    ) -> None:
+    def __init__(self, settings: Optional[Settings] = None, chat_model: Optional[BaseChatModel] = None) -> None:
         self.settings: Settings = settings if settings is not None else get_settings()
-        self.chat_model: BaseChatModel = (
-            chat_model
-            if chat_model is not None
-            else self.build_chat_model()
-        )
+        self.chat_model: BaseChatModel = chat_model if chat_model is not None else self.build_chat_model()
 
     def build_chat_model(self) -> BaseChatModel:
-        if self.settings.llm_provider == "openai_compatible":
-            api_key: Optional[str] = (
-                self.settings.openai_api_key.get_secret_value()
-                if self.settings.openai_api_key is not None
-                else None
-            )
-            base_url: Optional[str] = (
-                str(self.settings.openai_base_url)
-                if self.settings.openai_base_url is not None
-                else None
-            )
-            model_name: Optional[str] = self.settings.openai_model
-            if not api_key or not base_url or not model_name:
-                raise ValueError(
-                    "O provedor compatível com OpenAI exige OPENAI_API_KEY, "
-                    "OPENAI_BASE_URL e OPENAI_MODEL."
-                )
+        """Monta o modelo do provedor; Settings já garantiu que as credenciais existem."""
+        settings = self.settings
+        if settings.llm_provider == "openai_compatible":
             return ChatOpenAI(
-                model=model_name,
-                api_key=api_key,
-                base_url=base_url,
-                temperature=self.settings.llm_temperature,
-            )
-
-        api_key = (
-            self.settings.google_api_key.get_secret_value()
-            if self.settings.google_api_key is not None
-            else None
-        )
-        model_name = self.settings.google_model
-        if not api_key or not model_name:
-            raise ValueError(
-                "O provedor Google GenAI exige GOOGLE_API_KEY e GOOGLE_MODEL."
+                model=settings.openai_model,
+                api_key=settings.openai_api_key.get_secret_value(),
+                base_url=str(settings.openai_base_url),
+                temperature=settings.llm_temperature,
             )
         return ChatGoogleGenerativeAI(
-            model=model_name,
-            google_api_key=api_key,
-            temperature=self.settings.llm_temperature,
+            model=settings.google_model, google_api_key=settings.google_api_key.get_secret_value(), temperature=settings.llm_temperature
         )
 
-    def invoke_prompt(
-        self,
-        prompt: ChatPromptTemplate,
-        values: Mapping[str, object],
-    ) -> str:
+    def invoke_prompt(self, prompt: ChatPromptTemplate, values: Mapping[str, object]) -> str:
         prompt_value = prompt.invoke(values)
         response: BaseMessage = self.chat_model.invoke(prompt_value)
         response_text: str = self.extract_text(response.content)

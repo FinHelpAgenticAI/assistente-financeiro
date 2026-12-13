@@ -4,6 +4,7 @@ import argparse
 from typing import Callable, Dict, List, Optional
 
 from langchain_core.messages import AIMessage
+from pydantic import ValidationError
 
 from src.architectures.multi_agent import build_multi_agent
 from src.architectures.single_agent import build_single_agent
@@ -19,14 +20,9 @@ ARCHITECTURES: Dict[str, Callable[[], object]] = {
 
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        prog="python -m src.app",
-        description="Pergunte ao assistente financeiro sobre as notas fiscais de data/notas_fiscais.json.",
+        prog="python -m src.app", description="Pergunte ao assistente financeiro sobre as notas fiscais de data/notas_fiscais.json."
     )
-    parser.add_argument(
-        "pergunta",
-        nargs="?",
-        help="Pergunta ao assistente. Sem ela, abre o modo interativo.",
-    )
+    parser.add_argument("pergunta", nargs="?", help="Pergunta ao assistente. Sem ela, abre o modo interativo.")
     parser.add_argument(
         "-a",
         "--arquitetura",
@@ -34,23 +30,13 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         default="workflow",
         help="Arquitetura que responde à pergunta (padrão: workflow).",
     )
-    parser.add_argument(
-        "-d",
-        "--detalhes",
-        action="store_true",
-        help="Mostra a rota do guardrail, a intenção e as ferramentas chamadas.",
-    )
+    parser.add_argument("-d", "--detalhes", action="store_true", help="Mostra a rota do guardrail, a intenção e as ferramentas chamadas.")
     return parser.parse_args(argv)
 
 
 def tools_called(result: Dict[str, object]) -> List[str]:
     messages = result.get("messages") or []
-    return [
-        call["name"]
-        for message in messages
-        if isinstance(message, AIMessage)
-        for call in message.tool_calls
-    ]
+    return [call["name"] for message in messages if isinstance(message, AIMessage) for call in message.tool_calls]
 
 
 def ask(graph, question: str, transactions: List[NFE], details: bool) -> None:
@@ -64,3 +50,9 @@ def ask(graph, question: str, transactions: List[NFE], details: bool) -> None:
             print(f"verificações: {result.get('verification_attempts')}")
         if result.get("messages"):
             print(f"ferramentas: {', '.join(tools_called(result)) or 'nenhuma'}")
+
+
+def describe_error(error: ValueError) -> str:
+    if isinstance(error, ValidationError):
+        return "; ".join(str(detail["msg"]).removeprefix("Value error, ") for detail in error.errors())
+    return str(error)

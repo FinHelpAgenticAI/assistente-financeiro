@@ -7,7 +7,7 @@ from langchain_core.messages import AIMessage
 from src.adapters.llm_adapter import LLMAdapter
 from src.architectures.single_agent import build_single_agent
 from src.services.finance import item_price_variation, query_expenses
-from tests.test_workflow_verification import sample_transactions
+from tests.test_workflow_verification import sample_transactions, stub_settings
 
 
 class FakeToolModel(GenericFakeChatModel):
@@ -19,7 +19,7 @@ class FakeToolModel(GenericFakeChatModel):
 
 def run_agent(messages: List[AIMessage], query: str) -> dict:
     model = FakeToolModel(messages=iter(messages))
-    agent = build_single_agent(adapter=LLMAdapter(chat_model=model))
+    agent = build_single_agent(adapter=LLMAdapter(settings=stub_settings(), chat_model=model))
     return agent.invoke({"user_query": query, "transactions": sample_transactions()})
 
 
@@ -39,10 +39,7 @@ class SingleAgentTests(unittest.TestCase):
         self.assertIn("R$ 80,00", result["assistant_response"])
 
     def test_output_guard_redacts_cnpj(self) -> None:
-        result = run_agent(
-            [AIMessage("O mercado tem CNPJ 90.000.000/0002-65.")],
-            "Quais foram meus gastos no mercado?",
-        )
+        result = run_agent([AIMessage("O mercado tem CNPJ 90.000.000/0002-65.")], "Quais foram meus gastos no mercado?")
         self.assertNotIn("90.000.000/0002-65", result["assistant_response"])
         self.assertIn("[DADO SENSIVEL REMOVIDO]", result["assistant_response"])
 

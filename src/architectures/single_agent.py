@@ -9,6 +9,7 @@ START -> input_guard -+-(bloqueado)-> guarded_response -> END
                                           agent -(sem tool_calls)-> output_guard -> END
 """
 
+from functools import partial
 from typing import Optional, Sequence
 
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage
@@ -17,12 +18,7 @@ from langgraph.prebuilt import ToolNode
 
 from src.adapters.llm_adapter import LLMAdapter
 from src.data import load_transactions
-from src.guardrails import (
-    apply_input_guard,
-    apply_output_guard,
-    respond_to_guarded_request,
-    route_after_guard,
-)
+from src.guardrails import apply_input_guard, apply_output_guard, respond_to_guarded_request, route_after_guard
 from src.prompts.templates import SYSTEM_PROMPT
 from src.schemas.models import FinancialPlanningState
 from src.services.finance_tools import FINANCE_TOOLS
@@ -57,45 +53,43 @@ def tool_rounds_this_turn(messages: Sequence[AnyMessage]) -> int:
     return rounds
 
 
+def has_tool_calls(state: FinancialPlanningState) -> bool:
+    last = state["messages"][-1]
+    return isinstance(last, AIMessage) and bool(last.tool_calls)
+
+
+def prepare_conversation(state: FinancialPlanningState) -> FinancialPlanningState:
+    """Abre a conversa com a pergunta e carrega as notas, se não vieram na entrada."""
+    update: FinancialPlanningState = {"messages": [HumanMessage(state["user_query"])]}
+    if not state.get("transactions"):
+        update["transactions"] = load_transactions()
+    return update
+
+
+def call_agent(state: FinancialPlanningState, llm: LLMAdapter) -> FinancialPlanningState:
+    messages = [SystemMessage(AGENT_PROMPT)] + list(state["messages"])
+    model = llm.chat_model
+    if tool_rounds_this_turn(state["messages"]) < MAX_TOOL_ROUNDS:
+        model = model.bind_tools(FINANCE_TOOLS)
+    return {"messages": [model.invoke(messages)]}
+
+
+def route_after_agent(state: FinancialPlanningState) -> str:
+    return "tools" if has_tool_calls(state) else "output_guard"
+
+
 def build_single_agent(adapter: Optional[LLMAdapter] = None, checkpointer=None):
-    model_adapter = adapter
-
-    def get_model():
-        nonlocal model_adapter
-        if model_adapter is None:
-            model_adapter = LLMAdapter()
-        return model_adapter.chat_model
-
-    def prepare(state: FinancialPlanningState) -> FinancialPlanningState:
-        update: FinancialPlanningState = {"messages": [HumanMessage(state["user_query"])]}
-        if not state.get("transactions"):
-            update["transactions"] = load_transactions()
-        return update
-
-    def agent(state: FinancialPlanningState) -> FinancialPlanningState:
-        messages = [SystemMessage(AGENT_PROMPT)] + list(state["messages"])
-        model = get_model()
-        if tool_rounds_this_turn(state["messages"]) < MAX_TOOL_ROUNDS:
-            model = model.bind_tools(FINANCE_TOOLS)
-        return {"messages": [model.invoke(messages)]}
-
-    def route_after_agent(state: FinancialPlanningState) -> str:
-        last = state["messages"][-1]
-        return "tools" if isinstance(last, AIMessage) and last.tool_calls else "output_guard"
-
     graph = StateGraph(FinancialPlanningState)
     graph.add_node("input_guard", apply_input_guard)
     graph.add_node("guarded_response", respond_to_guarded_request)
-    graph.add_node("prepare", prepare)
-    graph.add_node("agent", agent)
+    graph.add_node("prepare", prepare_conversation)
+    graph.add_node("agent", partial(call_agent, llm=adapter or LLMAdapter()))
     graph.add_node("tools", ToolNode(FINANCE_TOOLS))
     graph.add_node("output_guard", apply_output_guard)
 
     graph.add_edge(START, "input_guard")
     graph.add_conditional_edges(
-        "input_guard",
-        route_after_guard,
-        {"in_scope": "prepare", "blocked_sensitive": "guarded_response", "off_topic": "guarded_response"},
+        "input_guard", route_after_guard, {"in_scope": "prepare", "blocked_sensitive": "guarded_response", "off_topic": "guarded_response"}
     )
     graph.add_edge("prepare", "agent")
     graph.add_conditional_edges("agent", route_after_agent, {"tools": "tools", "output_guard": "output_guard"})

@@ -12,7 +12,7 @@ import sys
 from typing import List, Optional
 
 from src.data import load_transactions
-from src.utils.cli import ARCHITECTURES, ask, parse_args
+from src.utils.cli import ARCHITECTURES, ask, describe_error, parse_args
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -40,8 +40,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 ask(graph, question, transactions, args.detalhes)
         return 0
     except ValueError as error:
-        # Configuração ausente (ex.: chave ou modelo do provedor) chega como ValueError
-        print(f"Erro: {error}", file=sys.stderr)
+        # Credenciais ausentes chegam como ValidationError, subclasse de ValueError
+        print(f"Erro: {describe_error(error)}", file=sys.stderr)
         return 2
     except KeyboardInterrupt:
         return 130

@@ -6,7 +6,7 @@ from langchain_core.messages import AIMessage, BaseMessage
 
 from src.adapters.llm_adapter import LLMAdapter
 from src.architectures.multi_agent import build_multi_agent
-from tests.test_workflow_verification import sample_transactions
+from tests.test_workflow_verification import sample_transactions, stub_settings
 
 
 class FakeToolModel(GenericFakeChatModel):
@@ -26,7 +26,7 @@ class FakeToolModel(GenericFakeChatModel):
 
 def run_multi_agent(messages: List[AIMessage], query: str) -> tuple[dict, FakeToolModel]:
     model = FakeToolModel(messages=iter(messages), bound_tool_sets=[], seen_message_counts=[])
-    agent = build_multi_agent(adapter=LLMAdapter(chat_model=model))
+    agent = build_multi_agent(adapter=LLMAdapter(settings=stub_settings(), chat_model=model))
     result = agent.invoke({"user_query": query, "transactions": sample_transactions()})
     return result, model
 
@@ -37,24 +37,9 @@ class MultiAgentTests(unittest.TestCase):
             [
                 AIMessage(
                     "",
-                    tool_calls=[
-                        {
-                            "name": "planejador_financeiro",
-                            "args": {"task": "Calcule meu planejamento financeiro."},
-                            "id": "sup-1",
-                        }
-                    ],
+                    tool_calls=[{"name": "planejador_financeiro", "args": {"task": "Calcule meu planejamento financeiro."}, "id": "sup-1"}],
                 ),
-                AIMessage(
-                    "",
-                    tool_calls=[
-                        {
-                            "name": "calcular_planejamento_financeiro",
-                            "args": {},
-                            "id": "spec-1",
-                        }
-                    ],
-                ),
+                AIMessage("", tool_calls=[{"name": "calcular_planejamento_financeiro", "args": {}, "id": "spec-1"}]),
                 AIMessage("Entradas R$ 100,00, saídas R$ 20,00, saldo R$ 80,00."),
                 AIMessage("Entradas R$ 100,00, saídas R$ 20,00, saldo R$ 80,00."),
             ],
@@ -67,16 +52,10 @@ class MultiAgentTests(unittest.TestCase):
         self.assertIn("R$ 80,00", result["assistant_response"])
         # Supervisor só enxerga os subagentes; especialista só enxerga suas duas ferramentas
         self.assertEqual(model.bound_tool_sets[0], {"analista_gastos", "planejador_financeiro"})
-        self.assertEqual(
-            model.bound_tool_sets[1],
-            {"calcular_planejamento_financeiro", "analisar_historico_mensal"},
-        )
+        self.assertEqual(model.bound_tool_sets[1], {"calcular_planejamento_financeiro", "analisar_historico_mensal"})
 
     def test_output_guard_redacts_cnpj(self) -> None:
-        result, _ = run_multi_agent(
-            [AIMessage("O mercado tem CNPJ 90.000.000/0002-65.")],
-            "Quais foram meus gastos no mercado?",
-        )
+        result, _ = run_multi_agent([AIMessage("O mercado tem CNPJ 90.000.000/0002-65.")], "Quais foram meus gastos no mercado?")
         self.assertNotIn("90.000.000/0002-65", result["assistant_response"])
         self.assertIn("[DADO SENSIVEL REMOVIDO]", result["assistant_response"])
 
@@ -91,24 +70,9 @@ class MultiAgentTests(unittest.TestCase):
             [
                 AIMessage(
                     "",
-                    tool_calls=[
-                        {
-                            "name": "analista_gastos",
-                            "args": {"task": "Consulte gastos na categoria alimentacao."},
-                            "id": "sup-1",
-                        }
-                    ],
+                    tool_calls=[{"name": "analista_gastos", "args": {"task": "Consulte gastos na categoria alimentacao."}, "id": "sup-1"}],
                 ),
-                AIMessage(
-                    "",
-                    tool_calls=[
-                        {
-                            "name": "consultar_gastos",
-                            "args": {"categoria": "alimentacao"},
-                            "id": "gastos-1",
-                        }
-                    ],
-                ),
+                AIMessage("", tool_calls=[{"name": "consultar_gastos", "args": {"categoria": "alimentacao"}, "id": "gastos-1"}]),
                 AIMessage("Gastos em alimentação: R$ 20,00 em 1 nota no Mercado."),
                 AIMessage(
                     "",
@@ -120,16 +84,7 @@ class MultiAgentTests(unittest.TestCase):
                         }
                     ],
                 ),
-                AIMessage(
-                    "",
-                    tool_calls=[
-                        {
-                            "name": "analisar_historico_mensal",
-                            "args": {},
-                            "id": "hist-1",
-                        }
-                    ],
-                ),
+                AIMessage("", tool_calls=[{"name": "analisar_historico_mensal", "args": {}, "id": "hist-1"}]),
                 AIMessage("Dezembro de 2026: entradas R$ 100,00, saídas R$ 20,00, saldo R$ 80,00."),
                 AIMessage(
                     "Você gastou R$ 20,00 em alimentação e, em dezembro de 2026, "
@@ -149,12 +104,7 @@ class MultiAgentTests(unittest.TestCase):
 
         # Isolamento de contexto: supervisor só vê chamadas aos subagentes e o segundo especialista
         # inicia com [SystemMessage, HumanMessage(task)] (2 mensagens), sem o histórico do supervisor
-        supervisor_tool_names = {
-            call["name"]
-            for msg in result["messages"]
-            if isinstance(msg, AIMessage)
-            for call in msg.tool_calls
-        }
+        supervisor_tool_names = {call["name"] for msg in result["messages"] if isinstance(msg, AIMessage) for call in msg.tool_calls}
         self.assertEqual(supervisor_tool_names, {"analista_gastos", "planejador_financeiro"})
         self.assertEqual(
             model.bound_tool_sets,
