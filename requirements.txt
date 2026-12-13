@@ -1,6 +1,11 @@
-langgraph>=0.2,<2
-langchain-openai>=0.2,<2
-langchain-google-genai>=2,<5
-pydantic>=2,<3
-pydantic-settings>=2,<3
-python-dotenv>=1,<2
+# Dependências do projeto, com as versões validadas (Python 3.14).
+langgraph==1.2.25
+langchain-core==1.9.2
+langchain-openai==1.8.7
+langchain-google-genai==4.5.4
+pydantic==2.13.5
+pydantic-settings==2.16.2
+python-dotenv==1.2.4
+
+# Testes
+pytest==9.2.0
