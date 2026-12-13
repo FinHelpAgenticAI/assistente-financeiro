@@ -134,14 +134,14 @@ GUARDED_RESPONSES: dict[GuardRoute, str] = {
 def apply_input_guard(state: FinancialPlanningState) -> FinancialPlanningState:
     user_query = state.get("user_query")
     if user_query is None:
-        raise ValueError("State must include user_query.")
+        raise ValueError("O estado deve conter user_query.")
     return {"guard_route": guard_router(user_query)}
 
 
 def route_after_guard(state: FinancialPlanningState) -> GuardRoute:
     guard_route = state.get("guard_route")
     if guard_route is None:
-        raise ValueError("Input guard must run before routing.")
+        raise ValueError("O guardrail de entrada deve rodar antes do roteamento.")
     return guard_route
 
 
@@ -150,7 +150,7 @@ def respond_to_guarded_request(
 ) -> FinancialPlanningState:
     response = GUARDED_RESPONSES.get(state.get("guard_route"))
     if response is None:
-        raise ValueError("Guarded response requires a blocked guard route.")
+        raise ValueError("A resposta de bloqueio exige uma rota bloqueada pelo guardrail.")
     return {"assistant_response": response}
 
 
