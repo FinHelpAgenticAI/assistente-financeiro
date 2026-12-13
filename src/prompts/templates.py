@@ -41,6 +41,58 @@ HISTORY_ANALYSIS_PROMPT: ChatPromptTemplate = ChatPromptTemplate.from_messages(
     ]
 )
 
+REQUEST_CLASSIFICATION_PROMPT: ChatPromptTemplate = ChatPromptTemplate.from_messages(
+    [
+        (
+            "system",
+            "Você classifica pedidos de finanças pessoais para escolher um único cálculo "
+            "sobre as notas fiscais do usuário. Não responda ao pedido; apenas classifique.",
+        ),
+        (
+            "human",
+            "Pedido: {user_query}\n"
+            "Categorias de gasto disponíveis: {categories}\n"
+            "Meses disponíveis (AAAA-MM): {months}\n"
+            "Escolha a intenção e preencha apenas os filtros citados no pedido. "
+            "Converta nomes de meses para AAAA-MM usando os meses disponíveis. "
+            "Use price_variation só quando o pedido citar um produto. "
+            "Se o pedido citar mais de uma categoria, use a primeira.",
+        ),
+    ]
+)
+
+EXPENSE_QUERY_PROMPT: ChatPromptTemplate = ChatPromptTemplate.from_messages(
+    [
+        ("system", SYSTEM_PROMPT),
+        (
+            "human",
+            "Pedido: {user_query}\n"
+            "Consulta de gastos calculada: {expense_query}\n"
+            "Feedback da verificação anterior: {verification_feedback}\n"
+            "Informe o total gasto e a quantidade de notas para os filtros usados, "
+            "o total por categoria e as maiores notas, usando os valores fornecidos. "
+            "Se nenhuma nota corresponder aos filtros, diga isso e cite as categorias "
+            "disponíveis. Se houver feedback, corrija a resposta anterior conforme solicitado.",
+        ),
+    ]
+)
+
+PRICE_VARIATION_PROMPT: ChatPromptTemplate = ChatPromptTemplate.from_messages(
+    [
+        ("system", SYSTEM_PROMPT),
+        (
+            "human",
+            "Pedido: {user_query}\n"
+            "Variação de preço calculada: {price_variation}\n"
+            "Feedback da verificação anterior: {verification_feedback}\n"
+            "Informe o primeiro e o último preço unitário com as datas, o menor e o "
+            "maior preço e a variação percentual, usando os valores fornecidos. Se o "
+            "item não foi encontrado, diga isso e sugira alguns itens disponíveis. "
+            "Se houver feedback, corrija a resposta anterior conforme solicitado.",
+        ),
+    ]
+)
+
 RESPONSE_VERIFICATION_PROMPT: ChatPromptTemplate = ChatPromptTemplate.from_messages(
     [
         (
