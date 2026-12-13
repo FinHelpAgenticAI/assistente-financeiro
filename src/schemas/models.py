@@ -65,3 +65,8 @@ class FinancialPlanningState(TypedDict, total=False):
     valor_menor_gasto: float
     meses_saidas_superam_entradas: List[str]
     resumo_historico: str
+    # Workflow: filtros extraídos da pergunta (categoria, mes, estabelecimento) para consultar_gastos
+    filtros_gastos: Dict[str, Optional[str]]
+    # Workflow: resultados de consultar_gastos e variacao_preco_item (incluem os filtros/item usados)
+    resultado_consulta_gastos: Dict[str, object]
+    resultado_variacao_preco: Dict[str, object]
