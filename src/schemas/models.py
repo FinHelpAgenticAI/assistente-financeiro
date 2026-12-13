@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 
 GuardRoute = Literal["in_scope", "blocked_sensitive", "off_topic"]
-FinancialIntent = Literal["plan_current_month", "analyze_history"]
+FinancialIntent = Literal["plan_current_month", "analyze_history", "query_spending", "price_variation"]
 
 
 def _last_value(_current: object, new: object) -> object:
