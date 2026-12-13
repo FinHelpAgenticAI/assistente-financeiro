@@ -43,6 +43,11 @@ IN_SCOPE_KEYWORDS: Set[str] = {
     "organize", "schedule", "tasks", "routine", "fluxo de caixa",
     "conta bancaria", "conta de luz", "conta de agua", "conta de energia",
     "nota fiscal", "cupom fiscal",
+    "gastei", "gastou", "gastamos", "gastaram", "gastando",
+    "paguei", "pagou", "pagamos", "pagaram", "pagar", "pago", "paga",
+    "comprei", "comprou", "compramos", "compraram",
+    "recebi", "recebeu", "recebemos", "ganhei", "ganhou",
+    "economizei", "economizou", "devendo",
 }
 
 REDACTION_TEXT: str = "[DADO SENSIVEL REMOVIDO]"
