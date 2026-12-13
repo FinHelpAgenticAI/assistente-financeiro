@@ -49,7 +49,7 @@ RESPONSE_VERIFICATION_PROMPT: ChatPromptTemplate = ChatPromptTemplate.from_messa
             "atende ao pedido do usuário e respeita os dados calculados. Não invente "
             "fatos. Retorne somente JSON válido, sem markdown, com os campos "
             'satisfied (booleano) e feedback (texto), por exemplo: '
-            '{"satisfied": false, "feedback": "O saldo não foi informado."}.',
+            '{{"satisfied": false, "feedback": "O saldo não foi informado."}}.',
         ),
         (
             "human",
