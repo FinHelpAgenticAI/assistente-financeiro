@@ -19,7 +19,7 @@ from slowapi.util import get_remote_address
 
 from src.api.schemas import ArquiteturaInfo, ArquiteturasResponse, ChatRequest, ChatResponse
 from src.api.service import AssistantService, ConfigurationError
-from src.architectures.registry import ARCHITECTURE_LABELS, ARCHITECTURES, MEMORY_ARCHITECTURES
+from src.architectures.registry import ARCHITECTURE_LABELS, ARCHITECTURES
 from src.config import AppSettings, get_app_settings
 
 logger = logging.getLogger(__name__)
@@ -43,10 +43,7 @@ def create_app(service: Optional[AssistantService] = None, settings: Optional[Ap
     @app.get("/api/arquiteturas", response_model=ArquiteturasResponse)
     def list_architectures() -> ArquiteturasResponse:
         return ArquiteturasResponse(
-            disponiveis=[
-                ArquiteturaInfo(id=name, nome=ARCHITECTURE_LABELS[name], memoria=name in MEMORY_ARCHITECTURES)
-                for name in ARCHITECTURES
-            ],
+            disponiveis=[ArquiteturaInfo(id=name, nome=ARCHITECTURE_LABELS[name]) for name in ARCHITECTURES],
             padrao=settings.arquitetura_padrao,
         )
 
@@ -69,7 +66,7 @@ def create_app(service: Optional[AssistantService] = None, settings: Optional[Ap
             arquitetura=turn.arquitetura,
             thread_id=body.thread_id,
             guard_route=turn.guard_route,
-            intent=turn.intent,
+            intencoes=turn.intencoes,
             ferramentas=turn.ferramentas,
             verificacoes=turn.verificacoes,
             latencia_ms=turn.latencia_ms,

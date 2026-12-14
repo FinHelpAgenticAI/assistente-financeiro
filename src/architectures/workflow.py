@@ -55,6 +55,9 @@ INTENT_TOOLS: Dict[FinancialIntent, Tuple[BaseTool, Dict[str, str]]] = {
     "price_variation": (get_item_price_variation, {"item": "item"}),
 }
 
+# Intenção de cada ferramenta, para descrever com o mesmo vocabulário o que as três arquiteturas calcularam
+TOOL_INTENTS: Dict[str, FinancialIntent] = {tool.name: intent for intent, (tool, _) in INTENT_TOOLS.items()}
+
 # Prompt da resposta quando todos os cálculos são da mesma intenção; intenções diferentes usam COMBINED_RESPONSE_PROMPT
 RESPONSE_PROMPTS: Dict[FinancialIntent, ChatPromptTemplate] = {
     "plan_current_month": FINANCIAL_PLANNING_PROMPT,
