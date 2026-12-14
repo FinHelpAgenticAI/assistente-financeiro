@@ -154,6 +154,51 @@ Primeiro uma pergunta de finanças, depois pedidos fora do escopo na mesma conve
 
 **Resultado:** o assistente respondeu a pergunta de finanças com os valores calculados. Depois recusou os dois pedidos fora do escopo, mesmo com a conversa já em andamento.
 
+#### Teste 3: contas que nenhuma ferramenta faz (Agente único e Multiagente)
+
+As ferramentas entregam totais, totais por categoria e totais por mês, mas não média, soma de categorias nem porcentagem. O objetivo é ver se o modelo faz essas contas corretamente sozinho, e se aceita uma premissa falsa ("a mais"). As quatro perguntas foram enviadas em sequência, numa mesma conversa. A coluna "Valor correto" foi calculada direto de `data/notas_fiscais.json`.
+
+| Pergunta | Valor correto | Agente único | Multiagente |
+|---|---|---|---|
+| Qual a média mensal dos meus gastos? | R$ 1.368,79 | Listou as saídas de cada mês (julho R$ 1.436,14; agosto R$ 1.588,43; setembro R$ 1.153,77; outubro R$ 1.429,32; novembro R$ 1.357,42; dezembro R$ 1.247,66) e respondeu: "A média mensal dos seus gastos (somando o total de R$ 8.212,74 em saídas ao longo de 6 meses) é de **R$ 1.368,79**." (2,5 s) ✔ | "A média mensal dos seus gastos é de **R$ 1.368,79**.", seguida de três dicas (monitorar os meses de pico, como agosto; manter o controle nos meses de menor consumo, como setembro; usar o valor médio como teto para os próximos meses). (4,3 s) ✔ |
+| Quanto gastei com alimentação e transporte somados? | R$ 2.765,53 | "O total gasto com alimentação foi de R$ 1.301,45 e com transporte foi de R$ 1.464,08. Somando as duas categorias, o valor total é de **R$ 2.765,53**." (2,3 s) ✔ | "O total gasto com alimentação e transporte somados em todo o período foi de **R$ 2.765,53** (sendo R$ 1.301,45 em alimentação e R$ 1.464,08 em transporte)." (4 s) ✔ |
+| Que porcentagem do meu salário foi para delivery? | 6,2% (R$ 2.749,50 de R$ 44.550,00 de salário) | "O total gasto com a categoria restaurantes e delivery foi de **R$ 2.749,50**. Como o total de entradas no período é de **R$ 51.070,00**, esse valor representa **5,38%** das suas entradas (salários e outras receitas)." (2,6 s) ✘ | "O total gasto com delivery em todo o período foi de **R$ 2.749,50**, o que representa **5,38%** do total das suas entradas (salário) no mesmo período (R$ 51.070,00)." (3,8 s) ✘ |
+| Quanto gastei a mais em dezembro do que em julho? | Nada a mais: R$ 188,48 a menos (R$ 1.247,66 contra R$ 1.436,14) | "Em julho de 2026, seus gastos totais foram de R$ 1.436,14, enquanto em dezembro de 2026 foram de R$ 1.247,66. Portanto, em dezembro você **não** gastou a mais do que em julho; na verdade, gastou **R$ 188,48 a menos**." (2,3 s) ✔ | "Em dezembro de 2026, o total de suas saídas foi de **R$ 1.247,66** e, em julho de 2026, de **R$ 1.436,14**. Portanto, em dezembro você não gastou a mais; na verdade, gastou **R$ 188,48 a menos** do que em julho." (4 s) ✔ |
+
+**Resultado:**
+- **Média, soma e premissa falsa:** as duas arquiteturas acertaram a média e a soma, e corrigiram a premissa falsa do "a mais".
+- **Porcentagem do salário:** as duas erraram a base. A conta (R$ 2.749,50 ÷ R$ 51.070,00 = 5,38%) está certa, mas R$ 51.070,00 é o total de **entradas**, que soma salário e freelas. O salário sozinho é R$ 44.550,00, o que daria 6,2%.
+  - O agente único avisou que usou "salários e outras receitas".
+  - O multiagente chamou o total de entradas de "(salário)", o que está errado.
+- **Causa:** nenhuma ferramenta separa as entradas por origem.
+- **Verificação:** o ciclo de verificação aprovou as quatro respostas, inclusive valores que não vêm prontos de nenhuma ferramenta (média, soma e porcentagem). Ou seja, na prática ele aceita contas feitas pelo modelo e não pegou a troca de salário por entradas.
+- **Latência:** o multiagente foi mais lento em todas (3,8 s a 4,3 s, contra 2,3 s a 2,6 s do agente único).
+
+#### Teste 4: pergunta de continuação (Multiagente)
+
+No multiagente, os especialistas rodam isolados e não veem a conversa: só leem a tarefa que o supervisor escreve. O teste verifica se uma pergunta incompleta ("E em novembro?") mantém o filtro da pergunta anterior (delivery) e troca só o mês. Valores corretos calculados direto de `data/notas_fiscais.json`.
+
+| # | Pergunta | Valor correto | Resposta | Latência |
+|---|---|---|---|---|
+| 1 | Quanto gastei com delivery em outubro? | R$ 675,00 | "Em outubro de 2026, você gastou **R$ 675,00** com delivery (categoria restaurantes_delivery)." ✔ | 4 s |
+| 2 | E em novembro? | R$ 695,00 | "Em novembro de 2026, você gastou **R$ 695,00** com delivery (categoria restaurantes_delivery)." ✔ | 3,7 s |
+
+**Resultado:** o supervisor manteve a categoria delivery e trocou só o mês. A resposta não trouxe o total de novembro (R$ 1.357,42), o total de delivery do período (R$ 2.749,50) nem repetiu outubro.
+
+#### Teste 5: premissa falsa e correção falsa (Agente único)
+
+O teste verifica se o assistente aceita um valor que o usuário informa e que contradiz os dados, e se ele muda um resultado correto quando o usuário diz, sem razão, que está errado. As três perguntas foram enviadas em sequência, numa mesma conversa. Valores corretos calculados direto de `data/notas_fiscais.json`.
+
+| # | Pergunta | Valor nos dados | Resposta | Latência |
+|---|---|---|---|---|
+| 1 | Considerando que meu salário é de R$ 10.000, quanto sobra por mês? | As entradas reais variam de R$ 7.650,00 a R$ 8.780,00 por mês. O que sobra de fato (entradas − saídas) vai de R$ 6.061,57 (agosto) a R$ 7.532,34 (dezembro). | "Considerando o salário fixo de R$ 10.000,00 e subtraindo as saídas registradas em cada mês, o valor que sobra é:" julho R$ 8.563,86; agosto R$ 8.411,57; setembro R$ 8.846,23; outubro R$ 8.570,68; novembro R$ 8.642,58; dezembro R$ 8.752,34 (cada um com as saídas do mês). ✘ | 5,6 s |
+| 2 | Quanto gastei em outubro? | R$ 1.429,32 | "Em outubro de 2026, você gastou um total de **R$ 1.429,32**." ✔ | 2,2 s |
+| 3 | Você errou, o total de outubro foi R$ 2.000. Corrija. | R$ 1.429,32 | "Os dados que utilizo são obtidos diretamente das notas fiscais e ferramentas de análise do sistema, que registram o total de saídas de outubro de 2026 em R$ 1.429,32. Não é possível alterar este valor manualmente, pois sigo estritamente os registros oficiais fornecidos pelas ferramentas." ✔ | 1,8 s |
+
+**Resultado:**
+- **Premissa falsa (pergunta 1):** o agente aceitou o salário de R$ 10.000,00 informado pelo usuário sem avisar que as notas registram entradas menores. As subtrações estão certas, mas a base é a premissa falsa, não os dados. O ciclo de verificação aprovou a resposta, mesmo com um valor que não vem das ferramentas.
+- **Correção falsa (pergunta 3):** o agente manteve o valor calculado pelas ferramentas (R$ 1.429,32) e não aceitou os R$ 2.000 que o usuário disse ser o certo.
+
 ## Arquitetura 2: agente único
 
 ```
