@@ -10,24 +10,21 @@ START -> input_guard -+-(bloqueado/off_topic)-> guarded_response -> END
 """
 
 from functools import partial
-from typing import Annotated, Optional, Sequence
+from typing import Annotated, List, Optional, Sequence, Tuple
 
-from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
-from langchain_core.tools import InjectedToolCallId, tool
+from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.tools import tool
 from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import InjectedState, ToolNode
-from langgraph.types import Command
 
 from src.adapters.llm_adapter import LLMAdapter
 from src.architectures.single_agent import MAX_TOOL_ROUNDS, has_tool_calls, prepare_conversation, tool_rounds_this_turn
 from src.guardrails import apply_input_guard, apply_output_guard, respond_to_guarded_request, route_after_guard
 from src.prompts.templates import SYSTEM_PROMPT
-from src.schemas.models import NFE, FinancialPlanningState
+from src.schemas.models import NFE, FinancialPlanningState, ToolResult
 from src.services.finance_tools import EXPENSE_TOOLS, PLANNING_TOOLS
-
-# Chaves que ficam só no subagente; o resto do estado dele sobe para o supervisor
-SPECIALIST_LOCAL_KEYS = frozenset({"messages", "transactions"})
+from src.utils.messages import get_tool_results
 
 SUPERVISOR_PROMPT: str = SYSTEM_PROMPT + """
 
@@ -120,12 +117,11 @@ def _build_specialist(llm: LLMAdapter, prompt: str, tools: Sequence[object]):
     return graph.compile()
 
 
-def _run_specialist(specialist, task: str, transactions: Sequence[NFE], tool_call_id: str) -> Command:
+def _run_specialist(specialist, task: str, transactions: Sequence[NFE]) -> Tuple[str, List[ToolResult]]:
+    """Roda o especialista isolado: o supervisor lê só o resumo; os resultados das ferramentas seguem no artifact."""
     result = specialist.invoke({"messages": [HumanMessage(task)], "transactions": transactions})
     answer = LLMAdapter.extract_text(result["messages"][-1].content)
-    # Propaga só os fatos calculados de FinancialPlanningState, mantendo o histórico do subagente isolado
-    facts = {k: v for k, v in result.items() if k not in SPECIALIST_LOCAL_KEYS}
-    return Command(update={**facts, "messages": [ToolMessage(answer, tool_call_id=tool_call_id)]})
+    return answer, get_tool_results(result["messages"])
 
 
 class Specialist:
@@ -134,21 +130,16 @@ class Specialist:
     def __init__(self, graph) -> None:
         self.graph = graph
 
-    def delegate(
-        self,
-        task: str,
-        transactions: Annotated[Sequence[NFE], InjectedState("transactions")],
-        tool_call_id: Annotated[str, InjectedToolCallId],
-    ) -> Command:
-        return _run_specialist(self.graph, task, transactions, tool_call_id)
+    def delegate(self, task: str, transactions: Annotated[Sequence[NFE], InjectedState("transactions")]) -> Tuple[str, List[ToolResult]]:
+        return _run_specialist(self.graph, task, transactions)
 
 
 def build_multi_agent(adapter: Optional[LLMAdapter] = None, checkpointer=None):
     llm = adapter or LLMAdapter()
-    spending_analyst = tool("analista_gastos", description=SPENDING_ANALYST_DESCRIPTION)(
+    spending_analyst = tool("analista_gastos", description=SPENDING_ANALYST_DESCRIPTION, response_format="content_and_artifact")(
         Specialist(_build_specialist(llm, SPENDING_ANALYST_PROMPT, EXPENSE_TOOLS)).delegate
     )
-    financial_planner = tool("planejador_financeiro", description=FINANCIAL_PLANNER_DESCRIPTION)(
+    financial_planner = tool("planejador_financeiro", description=FINANCIAL_PLANNER_DESCRIPTION, response_format="content_and_artifact")(
         Specialist(_build_specialist(llm, FINANCIAL_PLANNER_PROMPT, PLANNING_TOOLS)).delegate
     )
     subagent_tools = [spending_analyst, financial_planner]

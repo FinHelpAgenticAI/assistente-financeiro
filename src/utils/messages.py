@@ -1,6 +1,10 @@
-"""Extração do texto de respostas de modelos de chat."""
+"""Leitura das mensagens do grafo: texto das respostas do modelo e resultados das ferramentas."""
 
-from typing import List
+from typing import List, Sequence
+
+from langchain_core.messages import AnyMessage, HumanMessage, ToolMessage
+
+from src.schemas.models import ToolResult
 
 
 def extract_text(content: object) -> str:
@@ -47,3 +51,16 @@ def extract_text(content: object) -> str:
     if not response_text:
         raise TypeError("O modelo de chat não retornou conteúdo de texto.")
     return response_text
+
+
+def get_tool_results(messages: Sequence[AnyMessage]) -> List[ToolResult]:
+    """Resultados das ferramentas chamadas desde a última pergunta do usuário (HumanMessage), em ordem"""
+    results: List[ToolResult] = []
+    for message in reversed(messages):
+        if isinstance(message, HumanMessage):
+            break
+        if isinstance(message, ToolMessage) and isinstance(message.artifact, dict):
+            results.insert(0, {"tool": message.name, "result": message.artifact})
+        elif isinstance(message, ToolMessage) and isinstance(message.artifact, list):
+            results[:0] = message.artifact
+    return results

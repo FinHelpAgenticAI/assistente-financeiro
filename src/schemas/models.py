@@ -11,10 +11,6 @@ GuardRoute = Literal["in_scope", "blocked_sensitive", "off_topic"]
 FinancialIntent = Literal["plan_current_month", "analyze_history", "query_spending", "price_variation"]
 
 
-def _last_value(_current: object, new: object) -> object:
-    return new
-
-
 class ItemNFE(BaseModel):
     codigo: str
     descricao: str
@@ -40,36 +36,46 @@ class NFE(BaseModel):
     texto_ocr_simulado: str
 
 
+class ToolResult(TypedDict):
+    """Resultado de uma ferramenta lido da ToolMessage: o nome da ferramenta e o dicionário que ela devolveu."""
+
+    tool: str
+    result: Dict[str, object]
+
+
+class FinancialRequest(BaseModel):
+    """Classificação do pedido no workflow: qual cálculo fazer e com quais filtros (o modelo lê as descrições)."""
+
+    intent: FinancialIntent = Field(
+        description=(
+            "plan_current_month: totais de entradas, saídas, saldo e planejamento, ou gastos sem filtro; "
+            "analyze_history: evolução mês a mês, meses de maior ou menor gasto, meses no vermelho; "
+            "query_spending: gastos filtrados por categoria, mês ou estabelecimento; "
+            "price_variation: variação do preço de um produto citado no pedido."
+        )
+    )
+    category: Optional[str] = Field(default=None, description="Categoria de gasto citada, uma das categorias disponíveis.")
+    month: Optional[str] = Field(default=None, description="Mês citado, no formato AAAA-MM, um dos meses disponíveis.")
+    establishment: Optional[str] = Field(default=None, description="Nome do estabelecimento citado.")
+    item: Optional[str] = Field(default=None, description="Produto citado, para variação de preço (ex.: arroz).")
+
+
 class FinancialPlanningState(TypedDict, total=False):
+    """Estado comum às três arquiteturas.
+
+    Os resultados das ferramentas não ficam em campos próprios: cada um está no
+    artifact da ToolMessage correspondente (veja src.utils.messages.get_tool_results).
+    """
+
     user_query: str
     messages: Annotated[List[AnyMessage], add_messages]
     guard_route: GuardRoute
-    # Reducer evita InvalidUpdateError quando ferramentas chamam em paralelo no mesmo passo
-    intent: Annotated[FinancialIntent, _last_value]
+    # Só o workflow classifica o pedido; nos agentes, quem escolhe a ferramenta é o modelo
+    intent: FinancialIntent
+    tool_arguments: Dict[str, str]
+    transactions: Sequence[NFE]
     assistant_response: str
+    # Ciclo de verificação do workflow
     response_verified: bool
     verification_attempts: int
     verification_feedback: str
-    transactions: Sequence[NFE]
-    total_entradas: float
-    total_saidas: float
-    saldo_final: float
-    saldo_inicial_assumido: float
-    risco_divida_superar_saldo: bool
-    data_primeiro_risco: Optional[str]
-    resumo_risco: str
-    dicas_organizacao_financeira: List[str]
-    historico_entradas_mensais: Dict[str, float]
-    historico_saidas_mensais: Dict[str, float]
-    saldo_mensal: Dict[str, float]
-    mes_pico_gastos: str
-    valor_pico_gastos: float
-    mes_menor_gasto: str
-    valor_menor_gasto: float
-    meses_saidas_superam_entradas: List[str]
-    resumo_historico: str
-    # Workflow: filtros extraídos da pergunta (categoria, mes, estabelecimento) para consultar_gastos
-    filtros_gastos: Dict[str, Optional[str]]
-    # Workflow: resultados de consultar_gastos e variacao_preco_item (incluem os filtros/item usados)
-    resultado_consulta_gastos: Dict[str, object]
-    resultado_variacao_preco: Dict[str, object]

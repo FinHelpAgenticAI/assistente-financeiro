@@ -7,7 +7,7 @@ from langchain_core.messages import AIMessage
 from src.adapters.llm_adapter import LLMAdapter
 from src.architectures.single_agent import build_single_agent
 from src.services.finance import item_price_variation, query_expenses
-from tests.test_workflow_verification import sample_transactions, stub_settings
+from tests.test_workflow_verification import sample_transactions, stub_settings, tool_results_by_name
 
 
 class FakeToolModel(GenericFakeChatModel):
@@ -24,7 +24,7 @@ def run_agent(messages: List[AIMessage], query: str) -> dict:
 
 
 class SingleAgentTests(unittest.TestCase):
-    def test_tool_call_fills_same_state_keys_as_workflow(self) -> None:
+    def test_tool_result_is_read_from_messages(self) -> None:
         result = run_agent(
             [
                 AIMessage("", tool_calls=[{"name": "calcular_planejamento_financeiro", "args": {}, "id": "1"}]),
@@ -32,10 +32,10 @@ class SingleAgentTests(unittest.TestCase):
             ],
             "Faça meu planejamento financeiro.",
         )
-        self.assertEqual(result["intent"], "plan_current_month")
-        self.assertEqual(result["total_entradas"], 100.0)
-        self.assertEqual(result["total_saidas"], 20.0)
-        self.assertEqual(result["saldo_final"], 80.0)
+        planning = tool_results_by_name(result)["calcular_planejamento_financeiro"]
+        self.assertEqual(planning["total_entradas"], 100.0)
+        self.assertEqual(planning["total_saidas"], 20.0)
+        self.assertEqual(planning["saldo_final"], 80.0)
         self.assertIn("R$ 80,00", result["assistant_response"])
 
     def test_output_guard_redacts_cnpj(self) -> None:
