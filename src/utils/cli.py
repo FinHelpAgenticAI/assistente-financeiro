@@ -45,7 +45,8 @@ def ask(graph, question: str, transactions: List[NFE], details: bool) -> None:
     if details:
         print("\n--- detalhes ---")
         print(f"guardrail: {result.get('guard_route')}")
-        print(f"intenção: {result.get('intent')}")
+        if result.get("intent"):
+            print(f"intenção: {result['intent']}")
         if "verification_attempts" in result:
             print(f"verificações: {result.get('verification_attempts')}")
         if result.get("messages"):
