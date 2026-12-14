@@ -175,6 +175,89 @@ select,
   color: var(--error-text);
 }
 
+/* Respostas do assistente em Markdown: as quebras de linha vêm dos parágrafos e listas */
+.bubble--markdown {
+  white-space: normal;
+}
+
+.bubble--markdown > :first-child {
+  margin-top: 0;
+}
+
+.bubble--markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.bubble--markdown p,
+.bubble--markdown ul,
+.bubble--markdown ol,
+.bubble--markdown table {
+  margin: 0 0 10px;
+}
+
+.bubble--markdown h1,
+.bubble--markdown h2,
+.bubble--markdown h3,
+.bubble--markdown h4 {
+  margin: 14px 0 6px;
+  font-size: 1rem;
+}
+
+.bubble--markdown ul,
+.bubble--markdown ol {
+  padding-left: 20px;
+}
+
+.bubble--markdown li + li {
+  margin-top: 4px;
+}
+
+.bubble--markdown li > p {
+  margin: 0;
+}
+
+.bubble--markdown a {
+  color: var(--accent);
+}
+
+.bubble--markdown code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg);
+  font-size: 0.9em;
+}
+
+.bubble--markdown pre {
+  overflow-x: auto;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.bubble--markdown pre code {
+  padding: 0;
+}
+
+/* Tabelas largas rolam na horizontal em vez de estourar a bolha */
+.bubble--markdown table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.bubble--markdown th,
+.bubble--markdown td {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+
+.bubble--markdown th {
+  background: var(--bg);
+}
+
 .details {
   font-size: 0.8rem;
   color: var(--muted);
