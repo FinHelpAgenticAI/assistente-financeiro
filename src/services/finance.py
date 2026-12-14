@@ -32,55 +32,36 @@ def _date(moment: datetime) -> str:
 
 
 # Planejamento financeiro
-def calculate_financial_totals(
-    transactions: Sequence[NFE],
-) -> Tuple[Decimal, Decimal, Optional[datetime]]:
-    """Totaliza entradas e saídas e encontra o primeiro momento com saldo acumulado negativo."""
-    total_income = ZERO
-    total_expenses = ZERO
-    cash_flow_by_moment: Dict[datetime, Decimal] = {}
-    for transaction in transactions:
-        amount = transaction.valor_total_nota
-        if transaction.tipo_movimentacao == "entrada":
-            total_income += amount
-        else:
-            total_expenses += amount
-            amount = -amount
-        moment = transaction.data_emissao
-        cash_flow_by_moment[moment] = cash_flow_by_moment.get(moment, ZERO) + amount
+def calculate_financial_totals(transactions: Sequence[NFE]) -> Tuple[Decimal, Decimal, Optional[str], Decimal]:
+    """Totaliza entradas e saídas e encontra o primeiro mês que fechou com saldo acumulado negativo.
 
+    O saldo é medido no fim de cada mês, e não a cada nota: uma compra feita dias antes
+    do salário do mesmo mês não é risco de dívida.
+    """
+    monthly_income, monthly_expenses = aggregate_monthly_cash_flow(transactions)
+    total_income = sum(monthly_income.values(), ZERO)
+    total_expenses = sum(monthly_expenses.values(), ZERO)
     running_balance = ZERO
-    for moment in sorted(cash_flow_by_moment):
-        running_balance += cash_flow_by_moment[moment]
+    for month in sorted(monthly_income):
+        running_balance += monthly_income[month] - monthly_expenses[month]
         if running_balance < 0:
-            return total_income, total_expenses, moment
-    return total_income, total_expenses, None
+            return total_income, total_expenses, month, running_balance
+    return total_income, total_expenses, None, running_balance
 
 
 def perform_financial_planning(transactions: Sequence[NFE]) -> Dict[str, object]:
-    total_income, total_expenses, first_negative_moment = calculate_financial_totals(
-        transactions
-    )
-    if first_negative_moment is not None:
-        risk_summary = (
-            "Risco identificado: as saídas acumuladas ultrapassaram as entradas "
-            f"em {first_negative_moment.isoformat()}; o cálculo assume saldo inicial "
-            "de R$ 0,00."
-        )
+    total_income, total_expenses, first_negative_month, balance = calculate_financial_totals(transactions)
+    if first_negative_month is not None:
+        risk_summary = f"Risco identificado: o saldo acumulado fechou {first_negative_month} negativo (R$ {to_reais(balance):.2f}); o cálculo assume saldo inicial de R$ 0,00."
     else:
-        risk_summary = (
-            "Não foi identificado saldo acumulado negativo; o cálculo assume "
-            "saldo inicial de R$ 0,00."
-        )
+        risk_summary = "Nenhum mês fechou com saldo acumulado negativo; o cálculo assume saldo inicial de R$ 0,00."
     return {
         "total_entradas": to_reais(total_income),
         "total_saidas": to_reais(total_expenses),
         "saldo_final": to_reais(total_income - total_expenses),
         "saldo_inicial_assumido": 0.0,
-        "risco_divida_superar_saldo": first_negative_moment is not None,
-        "data_primeiro_risco": (
-            first_negative_moment.isoformat() if first_negative_moment else None
-        ),
+        "risco_divida_superar_saldo": first_negative_month is not None,
+        "mes_primeiro_risco": first_negative_month,
         "resumo_risco": risk_summary,
         "dicas_organizacao_financeira": list(FINANCIAL_TIPS),
     }

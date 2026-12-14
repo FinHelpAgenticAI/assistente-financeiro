@@ -29,8 +29,8 @@ def _build_tool_response(result: Dict[str, object]) -> ToolResponse:
 
 @tool("calcular_planejamento_financeiro", response_format="content_and_artifact")
 def calculate_financial_plan(transactions: Transactions) -> ToolResponse:
-    """Calcula o total de entradas, de saídas e o saldo de todas as notas, e diz se em algum momento
-    o saldo acumulado ficou negativo (risco de dívida). Use para planejamento e situação atual."""
+    """Calcula o total de entradas, de saídas e o saldo de todas as notas, e diz se algum mês
+    fechou com saldo acumulado negativo (risco de dívida). Use para planejamento e situação atual."""
     return _build_tool_response(perform_financial_planning(transactions))
 
 
