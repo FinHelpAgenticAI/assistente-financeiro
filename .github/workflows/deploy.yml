@@ -1,0 +1,43 @@
+name: testes e deploy
+
+# Em pull requests só roda os testes. No push para o main, se os testes passarem,
+# a imagem vai para a VM por SSH e sobe em https://finhelp.jcassio.dev
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  testes-e-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build da imagem
+        run: docker build -t assistente-financeiro:atual .
+
+      - name: Testes
+        run: docker run --rm assistente-financeiro:atual python -m pytest tests -q -p no:cacheprovider
+
+      - name: Deploy na VM
+        if: github.event_name != 'pull_request'
+        env:
+          VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VM_SSH_KEY" > ~/.ssh/esteira
+          chmod 600 ~/.ssh/esteira
+          # Chave pública do servidor fixada aqui, para não aceitar outro host no lugar da VM
+          echo "137.184.81.69 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHCd0RYDuV1UVKxvU8JPxx8ckx37Iiatevv61pmgSStQ" > ~/.ssh/known_hosts
+          # A chave só executa o receber.sh da VM: carrega a imagem, sobe e confere /api/health
+          docker save assistente-financeiro:atual | gzip | ssh -i ~/.ssh/esteira root@137.184.81.69 deploy
+
+      - name: Conferência pública
+        if: github.event_name != 'pull_request'
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 3 https://finhelp.jcassio.dev/api/health
