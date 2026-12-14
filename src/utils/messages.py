@@ -1,8 +1,8 @@
-"""Leitura das mensagens do grafo: texto das respostas do modelo e resultados das ferramentas."""
+"""Leitura das mensagens do grafo: texto das respostas do modelo, resultados das ferramentas e conversa anterior."""
 
-from typing import List, Sequence
+from typing import List, Optional, Sequence
 
-from langchain_core.messages import AnyMessage, HumanMessage, ToolMessage
+from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
 
 from src.schemas.models import ToolResult
 
@@ -64,3 +64,24 @@ def get_tool_results(messages: Sequence[AnyMessage]) -> List[ToolResult]:
         elif isinstance(message, ToolMessage) and isinstance(message.artifact, list):
             results[:0] = message.artifact
     return results
+
+
+def has_previous_turns(messages: Sequence[AnyMessage]) -> bool:
+    """Se a conversa já tem pergunta aceita: só perguntas que passam pelo guardrail entram nas mensagens."""
+    return any(isinstance(message, HumanMessage) for message in messages)
+
+
+def describe_conversation_message(message: AnyMessage) -> Optional[str]:
+    """Linha da conversa para uma pergunta ou uma resposta final; chamadas e resultados de ferramentas ficam de fora."""
+    if isinstance(message, HumanMessage):
+        return f"Usuário: {extract_text(message.content)}"
+    if isinstance(message, AIMessage) and not message.tool_calls and message.content:
+        return f"Assistente: {extract_text(message.content)}"
+    return None
+
+
+def format_conversation(messages: Sequence[AnyMessage], max_messages: int = 6) -> str:
+    """Perguntas e respostas anteriores à pergunta atual, em texto, para o modelo interpretar referências como "e em novembro?"."""
+    current_question = max((index for index, message in enumerate(messages) if isinstance(message, HumanMessage)), default=0)
+    lines = [line for line in map(describe_conversation_message, messages[:current_question]) if line]
+    return "\n".join(lines[-max_messages:]) or "(sem conversa anterior)"
