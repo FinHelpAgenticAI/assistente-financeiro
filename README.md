@@ -29,11 +29,12 @@ Há **um só endpoint de chat** para as três arquiteturas. O campo opcional `ar
 
 | Rota | Uso |
 |---|---|
-| `POST /api/chat` | `{"mensagem": "...", "thread_id": "...", "arquitetura": "agente"}` → resposta, arquitetura usada, guardrail, intenção, ferramentas do turno, verificações (workflow) e latência |
+| `POST /api/chat` | `{"mensagem": "...", "thread_id": "...", "arquitetura": "agente"}` → resposta, arquitetura usada, guardrail, intenções (`intencoes`), ferramentas e verificações da pergunta, e latência |
 | `GET /api/arquiteturas` | arquiteturas disponíveis e a padrão |
 | `GET /api/health` | verificação de saúde para o provedor de deploy |
 
-- **Memória.** Agente e multiagente lembram a conversa por `thread_id`, com um checkpointer em memória (as conversas se perdem quando o servidor reinicia). O workflow não aceita checkpointer e responde cada pergunta isoladamente. Uma conversa fica presa à arquitetura em que começou, porque os estados dos grafos são diferentes.
+- **Memória.** As três arquiteturas lembram a conversa por `thread_id`, com um checkpointer em memória (as conversas se perdem quando o servidor reinicia). Por isso, perguntas de continuação como "E em novembro?" funcionam em todas. Uma conversa fica presa à arquitetura em que começou, porque os estados dos grafos são diferentes.
+- **Detalhes da pergunta.** `intencoes` usa o mesmo vocabulário nas três arquiteturas: vem das ferramentas chamadas na pergunta (no multiagente, as dos especialistas). `verificacoes` conta as tentativas do ciclo de verificação, que também é comum às três. Numa pergunta barrada no guardrail, os três campos vêm vazios ou zerados, sem herdar a pergunta anterior.
 - **Segurança da API.**
   - A mensagem tem limite de 1000 caracteres, e o `thread_id` tem formato validado.
   - Um limite por IP (`LIMITE_REQUISICOES_CHAT`, padrão `20/minute`) protege contra abuso, já que cada pergunta gasta tokens.
