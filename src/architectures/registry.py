@@ -1,6 +1,6 @@
 """Registro das três arquiteturas, compartilhado pela CLI e pela API."""
 
-from typing import Callable, Dict, FrozenSet
+from typing import Callable, Dict
 
 from src.architectures.multi_agent import build_multi_agent
 from src.architectures.single_agent import build_single_agent
@@ -18,6 +18,3 @@ ARCHITECTURE_LABELS: Dict[Architecture, str] = {
     "agente": "Agente único",
     "multiagente": "Multiagente",
 }
-
-# Arquiteturas que aceitam checkpointer e, por isso, lembram a conversa entre turnos
-MEMORY_ARCHITECTURES: FrozenSet[Architecture] = frozenset({"agente", "multiagente"})

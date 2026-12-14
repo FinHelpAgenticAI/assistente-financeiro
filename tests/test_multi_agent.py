@@ -6,7 +6,9 @@ from langchain_core.messages import AIMessage, BaseMessage
 
 from src.adapters.llm_adapter import LLMAdapter
 from src.architectures.multi_agent import build_multi_agent
-from tests.test_workflow_verification import sample_transactions, stub_settings
+from tests.test_workflow_verification import sample_transactions, stub_settings, tool_results_by_name
+
+APPROVED = AIMessage('{"satisfied": true, "feedback": ""}')
 
 
 class FakeToolModel(GenericFakeChatModel):
@@ -32,7 +34,7 @@ def run_multi_agent(messages: List[AIMessage], query: str) -> tuple[dict, FakeTo
 
 
 class MultiAgentTests(unittest.TestCase):
-    def test_tool_call_fills_same_state_keys_as_workflow(self) -> None:
+    def test_specialist_tool_result_reaches_supervisor_messages(self) -> None:
         result, model = run_multi_agent(
             [
                 AIMessage(
@@ -42,20 +44,21 @@ class MultiAgentTests(unittest.TestCase):
                 AIMessage("", tool_calls=[{"name": "calcular_planejamento_financeiro", "args": {}, "id": "spec-1"}]),
                 AIMessage("Entradas R$ 100,00, saídas R$ 20,00, saldo R$ 80,00."),
                 AIMessage("Entradas R$ 100,00, saídas R$ 20,00, saldo R$ 80,00."),
+                APPROVED,
             ],
             "Faça meu planejamento financeiro.",
         )
-        self.assertEqual(result["intent"], "plan_current_month")
-        self.assertEqual(result["total_entradas"], 100.0)
-        self.assertEqual(result["total_saidas"], 20.0)
-        self.assertEqual(result["saldo_final"], 80.0)
+        planning = tool_results_by_name(result)["calcular_planejamento_financeiro"]
+        self.assertEqual(planning["total_entradas"], 100.0)
+        self.assertEqual(planning["total_saidas"], 20.0)
+        self.assertEqual(planning["saldo_final"], 80.0)
         self.assertIn("R$ 80,00", result["assistant_response"])
         # Supervisor só enxerga os subagentes; especialista só enxerga suas duas ferramentas
         self.assertEqual(model.bound_tool_sets[0], {"analista_gastos", "planejador_financeiro"})
         self.assertEqual(model.bound_tool_sets[1], {"calcular_planejamento_financeiro", "analisar_historico_mensal"})
 
     def test_output_guard_redacts_cnpj(self) -> None:
-        result, _ = run_multi_agent([AIMessage("O mercado tem CNPJ 90.000.000/0002-65.")], "Quais foram meus gastos no mercado?")
+        result, _ = run_multi_agent([AIMessage("O mercado tem CNPJ 90.000.000/0002-65."), APPROVED], "Quais foram meus gastos no mercado?")
         self.assertNotIn("90.000.000/0002-65", result["assistant_response"])
         self.assertIn("[DADO SENSIVEL REMOVIDO]", result["assistant_response"])
 
@@ -65,7 +68,7 @@ class MultiAgentTests(unittest.TestCase):
         self.assertFalse(result.get("messages"))
         self.assertEqual(model.seen_message_counts, [])
 
-    def test_composite_delegation_calls_both_specialists_and_propagates_state(self) -> None:
+    def test_composite_delegation_calls_both_specialists_and_propagates_results(self) -> None:
         result, model = run_multi_agent(
             [
                 AIMessage(
@@ -90,15 +93,18 @@ class MultiAgentTests(unittest.TestCase):
                     "Você gastou R$ 20,00 em alimentação e, em dezembro de 2026, "
                     "teve entradas de R$ 100,00, saídas de R$ 20,00 e saldo de R$ 80,00."
                 ),
+                APPROVED,
             ],
             "Quanto gastei em alimentação e qual meu histórico mensal?",
         )
-        self.assertEqual(result["intent"], "analyze_history")
-        self.assertEqual(result["historico_entradas_mensais"], {"2026-12": 100.0})
-        self.assertEqual(result["historico_saidas_mensais"], {"2026-12": 20.0})
-        self.assertEqual(result["saldo_mensal"], {"2026-12": 80.0})
-        self.assertEqual(result["mes_pico_gastos"], "2026-12")
-        self.assertEqual(result["valor_pico_gastos"], 20.0)
+        results = tool_results_by_name(result)
+        self.assertEqual(set(results), {"consultar_gastos", "analisar_historico_mensal"})
+        history = results["analisar_historico_mensal"]
+        self.assertEqual(history["historico_entradas_mensais"], {"2026-12": 100.0})
+        self.assertEqual(history["historico_saidas_mensais"], {"2026-12": 20.0})
+        self.assertEqual(history["saldo_mensal"], {"2026-12": 80.0})
+        self.assertEqual(history["mes_pico_gastos"], "2026-12")
+        self.assertEqual(history["valor_pico_gastos"], 20.0)
         self.assertIn("R$ 20,00", result["assistant_response"])
         self.assertIn("R$ 80,00", result["assistant_response"])
 
@@ -122,7 +128,7 @@ class MultiAgentTests(unittest.TestCase):
         self.assertEqual(model.seen_message_counts[1], 2)
         self.assertEqual(model.seen_message_counts[4], 2)
 
-    def test_parallel_specialist_tool_calls_do_not_collide_on_intent(self) -> None:
+    def test_parallel_specialist_tool_calls_keep_both_results(self) -> None:
         result, _ = run_multi_agent(
             [
                 AIMessage(
@@ -144,12 +150,31 @@ class MultiAgentTests(unittest.TestCase):
                 ),
                 AIMessage("Saldo R$ 80,00; pico em dezembro de 2026."),
                 AIMessage("Saldo R$ 80,00; pico em dezembro de 2026."),
+                APPROVED,
             ],
             "Faça meu planejamento financeiro e analise o histórico mensal.",
         )
-        self.assertEqual(result["total_entradas"], 100.0)
-        self.assertEqual(result["mes_pico_gastos"], "2026-12")
-        self.assertIn(result["intent"], ("plan_current_month", "analyze_history"))
+        results = tool_results_by_name(result)
+        self.assertEqual(results["calcular_planejamento_financeiro"]["total_entradas"], 100.0)
+        self.assertEqual(results["analisar_historico_mensal"]["mes_pico_gastos"], "2026-12")
+
+    def test_supervisor_answer_is_verified_against_specialist_facts(self) -> None:
+        result, _ = run_multi_agent(
+            [
+                AIMessage("", tool_calls=[{"name": "planejador_financeiro", "args": {"task": "Calcule o saldo."}, "id": "sup-1"}]),
+                AIMessage("", tool_calls=[{"name": "calcular_planejamento_financeiro", "args": {}, "id": "p-1"}]),
+                AIMessage("Saldo R$ 80,00."),
+                AIMessage("Seu saldo é de R$ 90,00."),
+                AIMessage('{"satisfied": false, "feedback": "O saldo calculado é R$ 80,00."}'),
+                AIMessage("Seu saldo é de R$ 80,00."),
+                APPROVED,
+            ],
+            "Qual é o meu saldo?",
+        )
+        self.assertTrue(result["response_verified"])
+        self.assertEqual(result["verification_attempts"], 2)
+        self.assertEqual(result["assistant_response"], "Seu saldo é de R$ 80,00.")
+        self.assertNotIn("R$ 90,00", [message.content for message in result["messages"]])
 
 
 if __name__ == "__main__":

@@ -26,7 +26,11 @@ Uso em código (base para outras interfaces, como uma aplicação web):
     result["assistant_response"]  # resposta final, já sem dados sensíveis
     result["guard_route"]         # "in_scope", "blocked_sensitive" ou "off_topic"
 
-    # Conversa com memória: agente e multiagente aceitam checkpointer; o workflow ainda não.
+    # Os números calculados não ficam em campos do estado: cada ferramenta os guarda na sua ToolMessage.
+    from src.utils.messages import get_tool_results
+    get_tool_results(result["messages"])  # [{"tool": "consultar_gastos", "result": {"total_gasto": ..., ...}}, ...]
+
+    # Conversa com memória: as três arquiteturas aceitam checkpointer.
     from langgraph.checkpoint.memory import InMemorySaver
     agent = build_single_agent(checkpointer=InMemorySaver())
     config = {"configurable": {"thread_id": "id-da-conversa"}}
@@ -39,6 +43,8 @@ Uso em código (base para outras interfaces, como uma aplicação web):
 import sys
 from typing import List, Optional
 
+from langgraph.checkpoint.memory import InMemorySaver
+
 from src.data import load_transactions
 from src.utils.cli import ARCHITECTURES, ask, describe_error, parse_args
 
@@ -50,9 +56,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     transactions = load_transactions()
 
     try:
-        graph = ARCHITECTURES[args.arquitetura]()
+        # O checkpointer guarda a conversa do modo interativo, para perguntas como "E em novembro?"
+        graph = ARCHITECTURES[args.arquitetura](checkpointer=InMemorySaver())
+        config = {"configurable": {"thread_id": "linha-de-comando"}}
         if args.pergunta:
-            ask(graph, args.pergunta, transactions, args.detalhes)
+            ask(graph, args.pergunta, transactions, args.detalhes, config)
             return 0
 
         print(f"Assistente financeiro ({args.arquitetura}). Digite 'sair' para encerrar.")
@@ -65,7 +73,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 break
             if question:
                 print("\nAssistente: ", end="")
-                ask(graph, question, transactions, args.detalhes)
+                ask(graph, question, transactions, args.detalhes, config)
         return 0
     except ValueError as error:
         # Credenciais ausentes chegam como ValidationError, subclasse de ValueError

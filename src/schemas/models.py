@@ -13,10 +13,6 @@ Architecture = Literal["workflow", "agente", "multiagente"]
 FinancialIntent = Literal["plan_current_month", "analyze_history", "query_spending", "price_variation"]
 
 
-def _last_value(_current: object, new: object) -> object:
-    return new
-
-
 class ItemNFE(BaseModel):
     codigo: str
     descricao: str
@@ -42,36 +38,66 @@ class NFE(BaseModel):
     texto_ocr_simulado: str
 
 
+class ToolResult(TypedDict):
+    """Resultado de uma ferramenta lido da ToolMessage: o nome da ferramenta e o dicionário que ela devolveu."""
+
+    tool: str
+    result: Dict[str, object]
+
+
+class FinancialRequest(BaseModel):
+    """Um cálculo pedido ao workflow: a intenção e os filtros da ferramenta (o modelo lê as descrições)."""
+
+    intent: FinancialIntent = Field(
+        description=(
+            "plan_current_month: totais de entradas, saídas, saldo e planejamento, ou gastos sem filtro; "
+            "analyze_history: evolução mês a mês, meses de maior ou menor gasto, meses no vermelho; "
+            "query_spending: gastos filtrados por categoria, mês ou estabelecimento; "
+            "price_variation: variação do preço de um produto citado no pedido ou na conversa."
+        )
+    )
+    category: Optional[str] = Field(default=None, description="Categoria de gasto, uma das categorias disponíveis.")
+    month: Optional[str] = Field(default=None, description="Mês no formato AAAA-MM, um dos meses disponíveis.")
+    establishment: Optional[str] = Field(default=None, description="Nome do estabelecimento.")
+    item: Optional[str] = Field(default=None, description="Produto, para variação de preço (ex.: arroz).")
+
+
+class RequestClassification(BaseModel):
+    """Classificação do pedido no workflow, lido junto com a conversa anterior."""
+
+    related_to_finances: bool = Field(description="Se o pedido, interpretado com a conversa anterior, trata de finanças pessoais ou das notas fiscais do usuário.")
+    requests: List[FinancialRequest] = Field(
+        default_factory=list,
+        description="Um cálculo por consulta necessária: duas categorias, dois meses ou dois produtos geram dois cálculos. Vazio se o pedido não trata de finanças.",
+    )
+
+
+class ToolRequest(TypedDict):
+    """Chamada de ferramenta decidida pela classificação: a intenção e os argumentos da ferramenta."""
+
+    intent: FinancialIntent
+    arguments: Dict[str, str]
+
+
 class FinancialPlanningState(TypedDict, total=False):
+    """Estado comum às três arquiteturas.
+
+    Os resultados das ferramentas não ficam em campos próprios: cada um está no
+    artifact da ToolMessage correspondente (veja src.utils.messages.get_tool_results).
+    """
+
     user_query: str
     messages: Annotated[List[AnyMessage], add_messages]
     guard_route: GuardRoute
-    # Reducer evita InvalidUpdateError quando ferramentas chamam em paralelo no mesmo passo
-    intent: Annotated[FinancialIntent, _last_value]
+    # Só o workflow classifica o pedido; nos agentes, quem escolhe as ferramentas é o modelo
+    tool_requests: List[ToolRequest]
+    transactions: Sequence[NFE]
     assistant_response: str
+    # Ciclo de verificação da resposta, comum às três arquiteturas
     response_verified: bool
     verification_attempts: int
     verification_feedback: str
-    transactions: Sequence[NFE]
-    total_entradas: float
-    total_saidas: float
-    saldo_final: float
-    saldo_inicial_assumido: float
-    risco_divida_superar_saldo: bool
-    data_primeiro_risco: Optional[str]
-    resumo_risco: str
-    dicas_organizacao_financeira: List[str]
-    historico_entradas_mensais: Dict[str, float]
-    historico_saidas_mensais: Dict[str, float]
-    saldo_mensal: Dict[str, float]
-    mes_pico_gastos: str
-    valor_pico_gastos: float
-    mes_menor_gasto: str
-    valor_menor_gasto: float
-    meses_saidas_superam_entradas: List[str]
-    resumo_historico: str
-    # Workflow: filtros extraídos da pergunta (categoria, mes, estabelecimento) para consultar_gastos
-    filtros_gastos: Dict[str, Optional[str]]
-    # Workflow: resultados de consultar_gastos e variacao_preco_item (incluem os filtros/item usados)
-    resultado_consulta_gastos: Dict[str, object]
-    resultado_variacao_preco: Dict[str, object]
+
+
+# Campos de cada pergunta: o guardrail de entrada os zera, para que uma conversa com checkpointer não devolva os da pergunta anterior
+TURN_STATE_RESET: FinancialPlanningState = {"tool_requests": [], "response_verified": False, "verification_attempts": 0, "verification_feedback": ""}
