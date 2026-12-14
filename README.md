@@ -13,7 +13,8 @@ Assistente de finanças pessoais que responde perguntas sobre as notas fiscais d
 | `src/schemas/models.py` | modelos das notas fiscais (`NFE`) e o estado comum às três arquiteturas (`FinancialPlanningState`) |
 | `src/data.py` | carregamento de `data/notas_fiscais.json` |
 | `src/adapters/llm_adapter.py` e `src/config.py` | criação do modelo a partir do `.env`; as credenciais do provedor são obrigatórias |
-| `src/app.py` e `src/utils/` | linha de comando; a docstring de `src/app.py` traz exemplos de uso pela linha de comando e em código |
+| `src/utils/messages.py` | leitura das mensagens: texto das respostas do modelo e resultados das ferramentas (`get_tool_results`) |
+| `src/app.py` e `src/utils/cli.py` | linha de comando; a docstring de `src/app.py` traz exemplos de uso pela linha de comando e em código |
 | `src/evals/benchmark.py` | casos de avaliação TC-01 a TC-05 |
 
 # Rascunho de justificativas
@@ -46,6 +47,24 @@ Escolhemos, no cenário de implementação do workflow, o encadeamento, roteamen
 
 4. Em contrapartida, decidimos utilizar encadeamento, roteamento e ciclo com verificação, pois entendemos que os nós precisam ser devidamente encadeados, antecipados por um nó de classificação de intenção para averiguar o que o usuário de fato quer, entre as possibilidades, e para declinar intenções fora do contexto, bem como para maximizar as chances de satisfação do usuário por meio do redirecionamento para nós já executados por meio do ciclo de verificação.
 
+### As mesmas ferramentas dos agentes
+
+O workflow executa as quatro ferramentas de `src/services/finance_tools.py` pelo mesmo `ToolNode` dos agentes, mas todo pedido percorre os mesmos passos: `classify_request` → `build_tool_call` → `tools` → `generate_response` ↔ `verify_response`.
+
+- **Classificação pelo modelo.** `classify_request` usa `with_structured_output(FinancialRequest)`: o modelo devolve a intenção e os filtros citados no pedido (categoria, mês, estabelecimento ou produto). O prompt informa as categorias e os meses que existem nas notas, e o código descarta filtros que não existem nelas. Um pedido de variação de preço sem produto citado vira planejamento.
+- **A chamada da ferramenta é montada pelo código.** `build_tool_call` escolhe a ferramenta da intenção e traduz os campos da classificação para os argumentos dela. O modelo escolhe entre caminhos previstos, mas não cria caminhos nem repete passos, ao contrário dos agentes.
+
+| Intenção | Ferramenta | Argumentos |
+|---|---|---|
+| `plan_current_month` | `calcular_planejamento_financeiro` | nenhum |
+| `analyze_history` | `analisar_historico_mensal` | nenhum |
+| `query_spending` | `consultar_gastos` | `categoria`, `mes`, `estabelecimento` |
+| `price_variation` | `variacao_preco_item` | `item` |
+
+Cada pedido gera uma única chamada de ferramenta: "alimentação e transporte" consulta só a primeira categoria citada.
+
+O workflow aceita `checkpointer` como os agentes: a pergunta e a resposta final de cada turno ficam em `messages`.
+
 ### Sobre os guardrails
 
 - Optamos por restringir tópicos alheios ao escopo do assistente por meio da consulta à palavras e expressões chaves que podem ser ajustadas conforme o uso. Em geral, queremos que o agente responda apenas ao escopo planejado e que ele não retorne dados sensíveis como CPF.
@@ -62,11 +81,10 @@ START -> input_guard -+-(bloqueado)-> guarded_response -> END
 
 O código fica em `src/architectures/single_agent.py` e as ferramentas em `src/services/finance_tools.py`.
 
-- **O que muda em relação ao workflow.** No workflow, a rota é decidida por palavras-chave e cobre duas intenções fixas. No agente, um só modelo recebe as quatro ferramentas e decide quais chamar, em que ordem e quantas vezes. Um pedido como "quanto gastei com delivery em outubro e o arroz ficou mais caro?" usa duas ferramentas na mesma resposta, o que o roteamento fixo não faz.
+- **O que muda em relação ao workflow.** No workflow, o modelo classifica o pedido em uma intenção e cada pergunta segue um caminho fixo até uma única ferramenta. No agente, um só modelo recebe as quatro ferramentas e decide quais chamar, em que ordem e quantas vezes. Um pedido como "quanto gastei com delivery em outubro e o arroz ficou mais caro?" usa duas ferramentas na mesma resposta, o que o roteamento fixo não faz.
 - **Guardrails iguais aos do workflow.** O `input_guard` e o `output_guard` são os mesmos nós e as mesmas funções de `src/guardrails.py`. Assim, a comparação entre as arquiteturas isola só a parte do meio, que é quem decide o que fazer.
 - **As contas ficam em código, não no modelo.** As ferramentas recebem as notas por `InjectedState`, de modo que o modelo nunca lê a lista de transações. Ele escolhe a ferramenta e os filtros, e o cálculo é determinístico. Isso tem três efeitos: gasta menos tokens, impede o modelo de errar soma, e deixa fora do contexto o CNPJ e o texto do cupom (OCR), o que reduz a superfície para prompt injection e vazamento de dados.
-- **Os resultados de `calcular_planejamento_financeiro` e `analisar_historico_mensal` vão para o estado** com as mesmas chaves do workflow (`total_entradas`, `mes_pico_gastos` etc.). `consultar_gastos` e `variacao_preco_item` devolvem o resultado só ao modelo. Por isso o mesmo benchmark avalia as duas arquiteturas. O campo `intent` registra qual ferramenta o agente escolheu, no lugar do classificador do workflow.
-- **Limitação conhecida.** Se o modelo chamar `calcular_planejamento_financeiro` ou `analisar_historico_mensal` duas vezes no mesmo passo (em paralelo), o LangGraph recusa as duas gravações na mesma chave do estado com `InvalidUpdateError`. O mesmo vale para o multiagente.
+- **Os resultados das ferramentas ficam nas mensagens, não em campos do estado.** Cada ferramenta devolve o JSON que o modelo lê e o mesmo dicionário no `artifact` da `ToolMessage`, que o modelo não recebe. `get_tool_results(messages)` (`src/utils/messages.py`) lê os resultados da pergunta atual nas três arquiteturas; o benchmark e os testes usam essa função. Como nenhuma ferramenta grava no estado, chamar a mesma ferramenta várias vezes em paralelo não gera `InvalidUpdateError`, e cada resultado é mantido. O campo `intent` existe só no workflow, que classifica a pergunta; nos agentes, quem escolhe a ferramenta é o modelo.
 - **Há um limite de 6 rodadas** de modelo e ferramentas por pergunta. Depois disso, o modelo responde sem ferramentas, o que impede um laço de chamadas.
 - **Não usamos `create_agent`** porque precisávamos dos guardrails como nós do grafo e dos fatos das ferramentas gravados no estado. Com o grafo montado à mão, as duas coisas ficam explícitas.
 - **Não há ciclo de verificação.** O agente já responde com números que vêm das ferramentas, e uma verificação dobraria as chamadas ao modelo. A comparação de taxa de acerto e de tokens com o workflow, que tem verificação, mostra se esse ciclo compensa.
@@ -113,8 +131,8 @@ O supervisor não tem acesso direto às quatro ferramentas financeiras: ele só 
 | `planejador_financeiro` | `calcular_planejamento_financeiro`, `analisar_historico_mensal` | Totais de entradas, saídas, saldo, risco de saldo negativo, histórico mensal, picos de gasto, meses no vermelho e dicas baseadas nos números. |
 
 - **Isolamento de contexto (Notebook 16 e 17).** Cada especialista roda em um subgrafo com histórico próprio (`[SystemMessage, HumanMessage(task)]`), sem receber a conversa do supervisor nem o resultado bruto do outro especialista. Ele devolve apenas o resumo final como `ToolMessage`, evitando poluir o contexto do coordenador.
-- **Propagação de `InjectedState` e `FinancialPlanningState`.** Cada ferramenta-subagente recebe `transactions` via `InjectedState("transactions")` e `tool_call_id` via `InjectedToolCallId`, executa o especialista sobre o mesmo conjunto de notas em memória e devolve `Command(update={...fatos_financeiros..., "messages": [ToolMessage(...)]})`. Assim, CNPJ e texto OCR continuam fora dos prompts, mas o estado final do grafo multiagente preenche exatamente as mesmas chaves (`intent`, `total_entradas`, `saldo_final`, `mes_pico_gastos` etc.) usadas pelo workflow e pelo agente único.
-- **Controle de execução (Notebook 17).** O supervisor e os especialistas respeitam o limite `MAX_TOOL_ROUNDS = 6` por turno e usam `parallel_tool_calls=False` no provedor OpenAI-compatível (o provedor Gemini não aceita esse parâmetro no `bind_tools`), reduzindo chamadas redundantes e risco de colisão na atualização de chaves do estado.
+- **Propagação de `InjectedState` e `FinancialPlanningState`.** Cada ferramenta-subagente recebe `transactions` via `InjectedState("transactions")`, executa o especialista sobre o mesmo conjunto de notas em memória e devolve o resumo do especialista como conteúdo da `ToolMessage`, que é o que o supervisor lê, e os resultados das ferramentas que ele chamou no `artifact`. Assim, CNPJ e texto OCR continuam fora dos prompts, o supervisor não recebe os resultados brutos, e `get_tool_results` lê os mesmos resultados nas três arquiteturas.
+- **Controle de execução (Notebook 17).** O supervisor e os especialistas respeitam o limite `MAX_TOOL_ROUNDS = 6` por turno e usam `parallel_tool_calls=False` no provedor OpenAI-compatível (o provedor Gemini não aceita esse parâmetro no `bind_tools`), reduzindo chamadas redundantes.
 
 ### Decisões arquiteturais e alternativas descartadas
 
@@ -131,7 +149,7 @@ O supervisor não tem acesso direto às quatro ferramentas financeiras: ele só 
 2. **Por que *Agent as a tool* (Notebook 17) em vez de Handoffs/Swarm (Notebook 18)?**
    Em finanças pessoais é comum um pedido composto ("quanto gastei com alimentação e qual meu histórico mensal?"). Com *subagentes como ferramentas*, o supervisor delega as duas partes de forma isolada e consolida uma resposta única coerente. No padrão Swarm, o controle passa de um par para outro levando todo o histórico e deixando o último especialista ativo no turno seguinte, o que prejudica consolidação e troca rápida de assunto.
 3. **Como vocês garantiram que os dados sensíveis (CNPJ, OCR) não vazam para os subagentes nem se perdem no estado final?**
-   As notas fiscais nunca entram nos prompts: chegam às ferramentas-subagente por `InjectedState("transactions")` e são repassadas ao subgrafo do especialista também no estado. Cada ferramenta financeira devolve apenas valores agregados e nomes de estabelecimento. Ao terminar, a ferramenta-subagente extrai somente as chaves de fatos de `FinancialPlanningState` e devolve um `Command(update=...)` ao grafo pai, mantendo o histórico interno do especialista isolado e aplicando `output_guard` na resposta consolidada.
+   As notas fiscais nunca entram nos prompts: chegam às ferramentas-subagente por `InjectedState("transactions")` e são repassadas ao subgrafo do especialista também no estado. Cada ferramenta financeira devolve apenas valores agregados e nomes de estabelecimento. Ao terminar, a ferramenta-subagente devolve ao grafo pai só o resumo do especialista (e os resultados das ferramentas no `artifact` da `ToolMessage`, que o modelo não lê), mantendo o histórico interno do especialista isolado e aplicando `output_guard` na resposta consolidada.
 4. **Por que não usaram Debate, Votação ou um Juiz (Notebook 19) para aumentar a confiabilidade dos números?**
    Porque a fonte de verdade numérica já é determinística em `Decimal` dentro de `finance_tools.py`. Debate e votação fazem sentido para problemas abertos ou raciocínio incerto, mas aqui custariam 3x–5x mais chamadas sem corrigir aritmética e ainda sofreriam com erros correlacionados entre modelos.
 5. **Por que não adotaram o protocolo A2A (Notebook 20) ou uma hierarquia com sub-supervisores (Notebook 17)?**

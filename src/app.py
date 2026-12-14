@@ -26,7 +26,11 @@ Uso em código (base para outras interfaces, como uma aplicação web):
     result["assistant_response"]  # resposta final, já sem dados sensíveis
     result["guard_route"]         # "in_scope", "blocked_sensitive" ou "off_topic"
 
-    # Conversa com memória: agente e multiagente aceitam checkpointer; o workflow ainda não.
+    # Os números calculados não ficam em campos do estado: cada ferramenta os guarda na sua ToolMessage.
+    from src.utils.messages import get_tool_results
+    get_tool_results(result["messages"])  # [{"tool": "consultar_gastos", "result": {"total_gasto": ..., ...}}, ...]
+
+    # Conversa com memória: as três arquiteturas aceitam checkpointer.
     from langgraph.checkpoint.memory import InMemorySaver
     agent = build_single_agent(checkpointer=InMemorySaver())
     config = {"configurable": {"thread_id": "id-da-conversa"}}
