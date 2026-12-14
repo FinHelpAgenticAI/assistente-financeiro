@@ -4,8 +4,8 @@ import re
 import unicodedata
 from typing import List, Match, Pattern, Set
 
-from src.schemas.models import FinancialPlanningState, GuardRoute
-from src.utils.messages import extract_text
+from src.schemas.models import TURN_STATE_RESET, FinancialPlanningState, GuardRoute
+from src.utils.messages import extract_text, has_previous_turns
 
 
 SENSITIVE_KEYWORDS: Set[str] = {
@@ -54,6 +54,16 @@ IN_SCOPE_KEYWORDS: Set[str] = {
     "economizei", "economizou", "devendo",
 }
 
+# Vocabulário das notas: categorias, produtos comuns e meses, para perguntas como "E o delivery em outubro?"
+DATA_VOCABULARY_KEYWORDS: Set[str] = {
+    "alimentacao", "mercado", "supermercado", "atacarejo", "delivery", "restaurante", "restaurantes",
+    "transporte", "uber", "combustivel", "gasolina", "saude", "farmacia", "remedio", "remedios",
+    "assinatura", "assinaturas", "streaming", "moradia", "aluguel", "condominio", "viagem", "viagens",
+    "entretenimento", "lazer", "mes", "meses", "mensal",
+    "janeiro", "fevereiro", "marco", "abril", "maio", "junho",
+    "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+}
+
 REDACTION_TEXT: str = "[DADO SENSIVEL REMOVIDO]"
 CREDENTIAL_ASSIGNMENT_PATTERN: Pattern[str] = re.compile(
     r"""(?ix)
@@ -95,13 +105,19 @@ def contains_keyword(query: str, keywords: Set[str]) -> bool:
     )
 
 
-def guard_router(query: str) -> GuardRoute:
+def guard_router(query: str, has_context: bool = False) -> GuardRoute:
+    """Barra por palavras-chave o que é sensível ou claramente fora do escopo.
+
+    Numa conversa em andamento, uma pergunta sem palavra-chave pode depender do contexto
+    ("E em novembro?"): ela segue para o modelo, que a interpreta com a conversa e recusa
+    o que não for de finanças.
+    """
     normalized_query = normalize_query(query)
     if contains_keyword(normalized_query, SENSITIVE_KEYWORDS):
         return "blocked_sensitive"
     if contains_keyword(normalized_query, PROGRAMMING_KEYWORDS):
         return "off_topic"
-    if contains_keyword(normalized_query, IN_SCOPE_KEYWORDS):
+    if contains_keyword(normalized_query, IN_SCOPE_KEYWORDS | DATA_VOCABULARY_KEYWORDS) or has_context:
         return "in_scope"
     return "off_topic"
 
@@ -133,10 +149,11 @@ GUARDED_RESPONSES: dict[GuardRoute, str] = {
 
 
 def apply_input_guard(state: FinancialPlanningState) -> FinancialPlanningState:
+    """Classifica a pergunta e zera os campos da pergunta anterior, mesmo quando a pergunta é barrada."""
     user_query = state.get("user_query")
     if user_query is None:
         raise ValueError("O estado deve conter user_query.")
-    return {"guard_route": guard_router(user_query)}
+    return {**TURN_STATE_RESET, "guard_route": guard_router(user_query, has_previous_turns(state.get("messages", [])))}
 
 
 def route_after_guard(state: FinancialPlanningState) -> GuardRoute:

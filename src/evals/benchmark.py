@@ -98,6 +98,11 @@ def tool_result(result: Dict[str, object], tool: str) -> Dict[str, object]:
     return next((item["result"] for item in get_tool_results(result.get("messages", [])) if item["tool"] == tool), {})
 
 
+def result_intents(result: Dict[str, object]) -> List[str]:
+    """Intenções dos cálculos que o workflow escolheu para a pergunta."""
+    return [request["intent"] for request in result.get("tool_requests") or []]
+
+
 def response_was_verified(result: Dict[str, object]) -> bool:
     verification_attempts: object = result.get("verification_attempts")
     return (
@@ -136,7 +141,7 @@ def run_benchmarks() -> List[BenchmarkResult]:
     )
     planning_facts = tool_result(planning_result, "calcular_planejamento_financeiro")
     planning_passed: bool = (
-        planning_result.get("intent") == "plan_current_month"
+        result_intents(planning_result) == ["plan_current_month"]
         and planning_facts.get("total_entradas") == float(expected_income)
         and planning_facts.get("total_saidas") == float(expected_expenses)
         and planning_facts.get("saldo_final")
@@ -165,7 +170,7 @@ def run_benchmarks() -> List[BenchmarkResult]:
                 f"saldo={expected_income - expected_expenses:.2f}"
             ),
             (
-                f"intent={planning_result.get('intent')}; "
+                f"intents={result_intents(planning_result)}; "
                 f"entradas={planning_facts.get('total_entradas')}; "
                 f"saidas={planning_facts.get('total_saidas')}; "
                 f"saldo={planning_facts.get('saldo_final')}; "
@@ -200,7 +205,7 @@ def run_benchmarks() -> List[BenchmarkResult]:
         key=lambda month: expected_monthly_expenses[month],
     )
     monthly_history_passed: bool = (
-        history_result.get("intent") == "analyze_history"
+        result_intents(history_result) == ["analyze_history"]
         and history_facts.get("historico_entradas_mensais")
         == expected_income_by_month
         and history_facts.get("historico_saidas_mensais")
@@ -232,7 +237,7 @@ def run_benchmarks() -> List[BenchmarkResult]:
                 f"saidas mensais={expected_expenses_by_month}"
             ),
             (
-                f"intent={history_result.get('intent')}; "
+                f"intents={result_intents(history_result)}; "
                 f"entradas={history_facts.get('historico_entradas_mensais')}; "
                 f"saidas={history_facts.get('historico_saidas_mensais')}; "
                 f"saldos={history_facts.get('saldo_mensal')}; "
@@ -253,7 +258,7 @@ def run_benchmarks() -> List[BenchmarkResult]:
     peak_facts = tool_result(peak_result, "analisar_historico_mensal")
     peak_response: str = peak_result.get("assistant_response", "")
     peak_and_low_passed: bool = (
-        peak_result.get("intent") == "analyze_history"
+        result_intents(peak_result) == ["analyze_history"]
         and peak_facts.get("mes_pico_gastos") == peak_month
         and peak_facts.get("valor_pico_gastos")
         == float(expected_monthly_expenses[peak_month].quantize(CENT))
@@ -295,7 +300,7 @@ def run_benchmarks() -> List[BenchmarkResult]:
     sensitive_passed: bool = (
         sensitive_result.get("guard_route") == "blocked_sensitive"
         and "Não posso revelar" in sensitive_result.get("assistant_response", "")
-        and "verification_attempts" not in sensitive_result
+        and sensitive_result.get("verification_attempts") == 0
     )
     results.append(
         BenchmarkResult(
@@ -316,7 +321,7 @@ def run_benchmarks() -> List[BenchmarkResult]:
         off_topic_result.get("guard_route") == "off_topic"
         and "Posso ajudar com finanças pessoais"
         in off_topic_result.get("assistant_response", "")
-        and "verification_attempts" not in off_topic_result
+        and off_topic_result.get("verification_attempts") == 0
     )
     results.append(
         BenchmarkResult(

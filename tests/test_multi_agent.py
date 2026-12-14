@@ -8,6 +8,8 @@ from src.adapters.llm_adapter import LLMAdapter
 from src.architectures.multi_agent import build_multi_agent
 from tests.test_workflow_verification import sample_transactions, stub_settings, tool_results_by_name
 
+APPROVED = AIMessage('{"satisfied": true, "feedback": ""}')
+
 
 class FakeToolModel(GenericFakeChatModel):
     """Modelo falso que registra as ferramentas vinculadas e devolve mensagens roteirizadas."""
@@ -42,6 +44,7 @@ class MultiAgentTests(unittest.TestCase):
                 AIMessage("", tool_calls=[{"name": "calcular_planejamento_financeiro", "args": {}, "id": "spec-1"}]),
                 AIMessage("Entradas R$ 100,00, saídas R$ 20,00, saldo R$ 80,00."),
                 AIMessage("Entradas R$ 100,00, saídas R$ 20,00, saldo R$ 80,00."),
+                APPROVED,
             ],
             "Faça meu planejamento financeiro.",
         )
@@ -55,7 +58,7 @@ class MultiAgentTests(unittest.TestCase):
         self.assertEqual(model.bound_tool_sets[1], {"calcular_planejamento_financeiro", "analisar_historico_mensal"})
 
     def test_output_guard_redacts_cnpj(self) -> None:
-        result, _ = run_multi_agent([AIMessage("O mercado tem CNPJ 90.000.000/0002-65.")], "Quais foram meus gastos no mercado?")
+        result, _ = run_multi_agent([AIMessage("O mercado tem CNPJ 90.000.000/0002-65."), APPROVED], "Quais foram meus gastos no mercado?")
         self.assertNotIn("90.000.000/0002-65", result["assistant_response"])
         self.assertIn("[DADO SENSIVEL REMOVIDO]", result["assistant_response"])
 
@@ -90,6 +93,7 @@ class MultiAgentTests(unittest.TestCase):
                     "Você gastou R$ 20,00 em alimentação e, em dezembro de 2026, "
                     "teve entradas de R$ 100,00, saídas de R$ 20,00 e saldo de R$ 80,00."
                 ),
+                APPROVED,
             ],
             "Quanto gastei em alimentação e qual meu histórico mensal?",
         )
@@ -146,12 +150,31 @@ class MultiAgentTests(unittest.TestCase):
                 ),
                 AIMessage("Saldo R$ 80,00; pico em dezembro de 2026."),
                 AIMessage("Saldo R$ 80,00; pico em dezembro de 2026."),
+                APPROVED,
             ],
             "Faça meu planejamento financeiro e analise o histórico mensal.",
         )
         results = tool_results_by_name(result)
         self.assertEqual(results["calcular_planejamento_financeiro"]["total_entradas"], 100.0)
         self.assertEqual(results["analisar_historico_mensal"]["mes_pico_gastos"], "2026-12")
+
+    def test_supervisor_answer_is_verified_against_specialist_facts(self) -> None:
+        result, _ = run_multi_agent(
+            [
+                AIMessage("", tool_calls=[{"name": "planejador_financeiro", "args": {"task": "Calcule o saldo."}, "id": "sup-1"}]),
+                AIMessage("", tool_calls=[{"name": "calcular_planejamento_financeiro", "args": {}, "id": "p-1"}]),
+                AIMessage("Saldo R$ 80,00."),
+                AIMessage("Seu saldo é de R$ 90,00."),
+                AIMessage('{"satisfied": false, "feedback": "O saldo calculado é R$ 80,00."}'),
+                AIMessage("Seu saldo é de R$ 80,00."),
+                APPROVED,
+            ],
+            "Qual é o meu saldo?",
+        )
+        self.assertTrue(result["response_verified"])
+        self.assertEqual(result["verification_attempts"], 2)
+        self.assertEqual(result["assistant_response"], "Seu saldo é de R$ 80,00.")
+        self.assertNotIn("R$ 90,00", [message.content for message in result["messages"]])
 
 
 if __name__ == "__main__":

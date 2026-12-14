@@ -1,12 +1,17 @@
 """Arquitetura 3: sistema multiagente (supervisor com subagentes como ferramentas).
 
-Mesmo guardrail de entrada e de saída do workflow e do agente único, mas no meio
-um supervisor delega para dois especialistas isolados, dividindo as quatro
-ferramentas existentes por responsabilidade:
+Mesmo guardrail de entrada e de saída e mesmo ciclo de verificação do workflow e
+do agente único, mas no meio um supervisor delega para dois especialistas isolados,
+dividindo as quatro ferramentas existentes por responsabilidade. O supervisor lê a
+conversa inteira e escreve tarefas autocontidas, então os especialistas não precisam
+dela para entender perguntas como "E em novembro?". Só a resposta do supervisor é
+verificada, contra os fatos de todas as ferramentas que os especialistas chamaram.
 
 START -> input_guard -+-(bloqueado/off_topic)-> guarded_response -> END
                       +-(in_scope)-> prepare -> supervisor <-> subagent_tools
-                                                supervisor -(sem tool_calls)-> output_guard -> END
+                                                supervisor -(sem tool_calls)-> output_guard -> verify_response -(aprovada)-> END
+    verify_response -(reprovada)-> discard_response -> supervisor
+    verify_response -(5 reprovações)-> verification_limit_reached -> END
 """
 
 from functools import partial
@@ -25,6 +30,7 @@ from src.prompts.templates import SYSTEM_PROMPT
 from src.schemas.models import NFE, FinancialPlanningState, ToolResult
 from src.services.finance_tools import EXPENSE_TOOLS, PLANNING_TOOLS
 from src.utils.messages import get_tool_results
+from src.verification import add_verification_cycle, build_system_prompt
 
 SUPERVISOR_PROMPT: str = SYSTEM_PROMPT + """
 
@@ -37,6 +43,7 @@ delegue para os especialistas abaixo e consolide uma única resposta final ao us
 # Regras
 Todo valor da resposta vem dos especialistas: nunca calcule nem estime de cabeça.
 Cada especialista roda isolado e não vê a conversa; escreva uma tarefa objetiva e autocontida, sem ampliar o escopo do que o usuário pediu.
+Um pedido incompleto (ex.: "E em novembro?") retoma os filtros da conversa, trocando só o que mudou; um pedido completo usa só os filtros que ele mesmo cita.
 Chame apenas o especialista necessário; pedidos compostos podem precisar dos dois.
 Valores em reais com duas casas decimais (ex.: R$ 1.234,56) e meses com nome e ano (ex.: outubro de 2026).
 Se o pedido for de planejamento, termine com no máximo três dicas curtas, baseadas nos números.
@@ -92,7 +99,7 @@ FINANCIAL_PLANNER_DESCRIPTION = (
 
 def call_model_with_tools(state: FinancialPlanningState, llm: LLMAdapter, prompt: str, tools: Sequence[object]) -> FinancialPlanningState:
     """Nó do supervisor e dos especialistas: chama o modelo com as ferramentas do papel."""
-    messages = [SystemMessage(prompt)] + list(state["messages"])
+    messages = [SystemMessage(build_system_prompt(prompt, state))] + list(state["messages"])
     model = llm.chat_model
     if tool_rounds_this_turn(state["messages"]) < MAX_TOOL_ROUNDS:
         model = _bind_tools(model, tools)
@@ -159,6 +166,6 @@ def build_multi_agent(adapter: Optional[LLMAdapter] = None, checkpointer=None):
     graph.add_edge("prepare", "supervisor")
     graph.add_conditional_edges("supervisor", route_after_supervisor, {"subagent_tools": "subagent_tools", "output_guard": "output_guard"})
     graph.add_edge("subagent_tools", "supervisor")
-    graph.add_edge("output_guard", END)
+    add_verification_cycle(graph, llm, response_node="output_guard", retry_node="supervisor")
     graph.add_edge("guarded_response", END)
     return graph.compile(checkpointer=checkpointer)

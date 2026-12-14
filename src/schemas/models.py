@@ -44,20 +44,37 @@ class ToolResult(TypedDict):
 
 
 class FinancialRequest(BaseModel):
-    """Classificação do pedido no workflow: qual cálculo fazer e com quais filtros (o modelo lê as descrições)."""
+    """Um cálculo pedido ao workflow: a intenção e os filtros da ferramenta (o modelo lê as descrições)."""
 
     intent: FinancialIntent = Field(
         description=(
             "plan_current_month: totais de entradas, saídas, saldo e planejamento, ou gastos sem filtro; "
             "analyze_history: evolução mês a mês, meses de maior ou menor gasto, meses no vermelho; "
             "query_spending: gastos filtrados por categoria, mês ou estabelecimento; "
-            "price_variation: variação do preço de um produto citado no pedido."
+            "price_variation: variação do preço de um produto citado no pedido ou na conversa."
         )
     )
-    category: Optional[str] = Field(default=None, description="Categoria de gasto citada, uma das categorias disponíveis.")
-    month: Optional[str] = Field(default=None, description="Mês citado, no formato AAAA-MM, um dos meses disponíveis.")
-    establishment: Optional[str] = Field(default=None, description="Nome do estabelecimento citado.")
-    item: Optional[str] = Field(default=None, description="Produto citado, para variação de preço (ex.: arroz).")
+    category: Optional[str] = Field(default=None, description="Categoria de gasto, uma das categorias disponíveis.")
+    month: Optional[str] = Field(default=None, description="Mês no formato AAAA-MM, um dos meses disponíveis.")
+    establishment: Optional[str] = Field(default=None, description="Nome do estabelecimento.")
+    item: Optional[str] = Field(default=None, description="Produto, para variação de preço (ex.: arroz).")
+
+
+class RequestClassification(BaseModel):
+    """Classificação do pedido no workflow, lido junto com a conversa anterior."""
+
+    related_to_finances: bool = Field(description="Se o pedido, interpretado com a conversa anterior, trata de finanças pessoais ou das notas fiscais do usuário.")
+    requests: List[FinancialRequest] = Field(
+        default_factory=list,
+        description="Um cálculo por consulta necessária: duas categorias, dois meses ou dois produtos geram dois cálculos. Vazio se o pedido não trata de finanças.",
+    )
+
+
+class ToolRequest(TypedDict):
+    """Chamada de ferramenta decidida pela classificação: a intenção e os argumentos da ferramenta."""
+
+    intent: FinancialIntent
+    arguments: Dict[str, str]
 
 
 class FinancialPlanningState(TypedDict, total=False):
@@ -70,12 +87,15 @@ class FinancialPlanningState(TypedDict, total=False):
     user_query: str
     messages: Annotated[List[AnyMessage], add_messages]
     guard_route: GuardRoute
-    # Só o workflow classifica o pedido; nos agentes, quem escolhe a ferramenta é o modelo
-    intent: FinancialIntent
-    tool_arguments: Dict[str, str]
+    # Só o workflow classifica o pedido; nos agentes, quem escolhe as ferramentas é o modelo
+    tool_requests: List[ToolRequest]
     transactions: Sequence[NFE]
     assistant_response: str
-    # Ciclo de verificação do workflow
+    # Ciclo de verificação da resposta, comum às três arquiteturas
     response_verified: bool
     verification_attempts: int
     verification_feedback: str
+
+
+# Campos de cada pergunta: o guardrail de entrada os zera, para que uma conversa com checkpointer não devolva os da pergunta anterior
+TURN_STATE_RESET: FinancialPlanningState = {"tool_requests": [], "response_verified": False, "verification_attempts": 0, "verification_feedback": ""}
