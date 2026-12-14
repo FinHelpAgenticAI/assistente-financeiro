@@ -20,7 +20,6 @@ export function ArchitectureSelector({ arquiteturas, padrao, value, disabled, on
         {arquiteturas.map((item) => (
           <option key={item.id} value={item.id}>
             {item.nome}
-            {item.memoria ? "" : " (sem memória)"}
           </option>
         ))}
       </select>

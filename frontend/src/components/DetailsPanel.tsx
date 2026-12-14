@@ -25,19 +25,12 @@ export function DetailsPanel({ meta }: { meta: ChatResponse }) {
         <dd>{meta.arquitetura}</dd>
         <dt>Guardrail</dt>
         <dd>{meta.guard_route ? GUARDRAIL[meta.guard_route] ?? meta.guard_route : "—"}</dd>
-        <dt>Intenção</dt>
-        <dd>{meta.intent ? INTENCAO[meta.intent] ?? meta.intent : "—"}</dd>
-        {meta.arquitetura === "workflow" ? (
-          <>
-            <dt>Verificações</dt>
-            <dd>{meta.verificacoes ?? "—"}</dd>
-          </>
-        ) : (
-          <>
-            <dt>Ferramentas</dt>
-            <dd>{meta.ferramentas.length ? meta.ferramentas.join(", ") : "nenhuma"}</dd>
-          </>
-        )}
+        <dt>Intenções</dt>
+        <dd>{meta.intencoes.length ? meta.intencoes.map((intencao) => INTENCAO[intencao] ?? intencao).join(", ") : "—"}</dd>
+        <dt>Ferramentas</dt>
+        <dd>{meta.ferramentas.length ? meta.ferramentas.join(", ") : "nenhuma"}</dd>
+        <dt>Verificações</dt>
+        <dd>{meta.verificacoes}</dd>
         <dt>Latência</dt>
         <dd>{meta.latencia_ms} ms</dd>
       </dl>

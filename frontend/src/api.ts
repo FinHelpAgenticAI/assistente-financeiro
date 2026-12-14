@@ -3,7 +3,6 @@ export type Arquitetura = "workflow" | "agente" | "multiagente";
 export interface ArquiteturaInfo {
   id: Arquitetura;
   nome: string;
-  memoria: boolean;
 }
 
 export interface ArquiteturasResponse {
@@ -16,9 +15,10 @@ export interface ChatResponse {
   arquitetura: Arquitetura;
   thread_id: string;
   guard_route: "in_scope" | "blocked_sensitive" | "off_topic" | null;
-  intent: string | null;
+  // Cálculos feitos nesta pergunta, com o mesmo vocabulário nas três arquiteturas
+  intencoes: string[];
   ferramentas: string[];
-  verificacoes: number | null;
+  verificacoes: number;
   latencia_ms: number;
 }
 
