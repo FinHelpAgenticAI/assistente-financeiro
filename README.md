@@ -65,6 +65,8 @@ docker run --rm --env-file .env assistente-financeiro python -m src.evals.benchm
 
 No deploy, configure as variáveis do `.env.example` no painel do provedor. O container usa a porta da variável `PORT`, quando o provedor a define.
 
+A aplicação está publicada em https://finhelp.jcassio.dev. O deploy é automático (`.github/workflows/deploy.yml`): em todo pull request a esteira builda a imagem e roda os testes; em todo push para o `main`, se os testes passarem, ela envia a imagem para a VM por SSH. Na VM, a chave da esteira só consegue executar o script de deploy, que carrega a imagem, sobe o container atrás do Caddy e confere `/api/health`. Se a versão nova não responder, o script volta para a anterior. A chave privada fica no secret `VM_SSH_KEY` do repositório, e as variáveis do modelo ficam no `.env` da VM, fora do git.
+
 # Rascunho de justificativas
 
 ## Dados gerados artificialmente
